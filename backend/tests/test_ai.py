@@ -14,6 +14,7 @@ from app.services.ai import (
     build_session_review_prompt,
     generate_session_review,
     query_activity_history,
+    query_cardio_metrics,
     query_movement_history,
     query_recovery_summary,
     run_daily_reviews,
@@ -107,6 +108,99 @@ class TestBuildPrompt:
     def test_prompt_handles_no_movements(self):
         messages = build_session_review_prompt(_workout_dict(movements=[]), {}, _recovery_dict())
         assert "无动作数据" in messages[1]["content"]
+
+
+class TestCardioPrompt:
+    """V4-11：有氧活动把距离/配速/心率区间注入点评 prompt。"""
+
+    @staticmethod
+    def _cardio_workout(**overrides):
+        base = _workout_dict(
+            title="晨跑",
+            tags="running",
+            duration_s=2220,
+            calories=417,
+            avg_hr=139,
+            max_hr=156,
+            movements=[],
+            cardio={
+                "distance_m": 5020.0,
+                "avg_pace_s_per_km": 442.2,
+                "avg_speed_kmh": 8.1,
+                "hr_zone_s": [180, 640, 980, 420, 0],
+            },
+        )
+        base.update(overrides)
+        return base
+
+    def test_renders_distance_pace_and_zones(self):
+        user = build_session_review_prompt(
+            self._cardio_workout(), {}, _recovery_dict()
+        )[1]["content"]
+        assert "距离：5.02 公里" in user
+        assert "平均配速：7'22\"/km" in user
+        assert "心率区间（佳明实测）：Z1 3:00 | Z2 10:40 | Z3 16:20 | Z4 7:00" in user
+
+    def test_cardio_does_not_claim_no_data(self):
+        user = build_session_review_prompt(
+            self._cardio_workout(), {}, _recovery_dict()
+        )[1]["content"]
+        assert "- 无动作数据" not in user
+        assert "本次为有氧活动，无组次数据" in user
+
+    def test_cycling_uses_speed_instead_of_pace(self):
+        user = build_session_review_prompt(
+            self._cardio_workout(
+                tags="cycling",
+                cardio={
+                    "distance_m": 20400.0,
+                    "avg_pace_s_per_km": 176.5,
+                    "avg_speed_kmh": 20.4,
+                    "hr_zone_s": None,
+                },
+            ),
+            {},
+            _recovery_dict(),
+        )[1]["content"]
+        assert "距离：20.40 公里" in user
+        assert "平均速度：20.4 km/h" in user
+        assert "平均配速" not in user
+        assert "心率区间（佳明实测）" not in user
+
+    def test_history_carries_distance_and_pace(self):
+        task = self._cardio_workout()
+        history = {
+            "count": 2,
+            "avg_duration_s": 2400,
+            "avg_hr": 141,
+            "avg_distance_m": 4800.0,
+            "avg_pace_s_per_km": 500.0,
+            "recent": [
+                {
+                    "date": "2026-07-30",
+                    "duration_s": 2400,
+                    "avg_hr": 140,
+                    "max_hr": 158,
+                    "calories": 430,
+                    "distance_m": 4800.0,
+                    "avg_pace_s_per_km": 500.0,
+                }
+            ],
+        }
+        user = build_session_review_prompt(
+            task, {}, _recovery_dict(), activity_history=history
+        )[1]["content"]
+        assert "近4周同类活动（跑步）历史" in user
+        assert "平均距离：4.80 公里 | 平均配速：8'20\"/km" in user
+        assert "距离 4.80 公里" in user
+
+    def test_without_cardio_keeps_legacy_prompt(self):
+        user = build_session_review_prompt(
+            _workout_dict(movements=[]), {}, _recovery_dict()
+        )[1]["content"]
+        assert "- 无动作数据" in user
+        assert "平均配速" not in user
+        assert "心率区间" not in user
 
 
 class TestQueryMovementHistory:
@@ -346,6 +440,51 @@ class TestActivityTypeZh:
         assert ai_mod.activity_type_zh("   ") == "未知类型"
 
 
+class TestQueryCardioMetrics:
+    """V4-11：有氧指标从 garmin_activity.raw_json.summary 回读。"""
+
+    def test_reads_distance_speed_and_zones(self, session):
+        g = make_garmin_activity(
+            session, DAY, activity_id="run1", activity_type="running",
+            duration_s=2220, calories=417, avg_hr=139, max_hr=156,
+        )
+        g.raw_json = json.dumps(
+            {
+                "summary": {
+                    "distance": 5020.0,
+                    "averageSpeed": 2.2604,
+                    "hrTimeInZone_1": 180,
+                    "hrTimeInZone_2": 640,
+                    "hrTimeInZone_3": 980,
+                    "hrTimeInZone_4": 420,
+                    "hrTimeInZone_5": 0,
+                }
+            }
+        )
+        session.commit()
+        workout = fuse_workout(session, DAY, garmin=g, match_status="garmin_only")
+
+        metrics = query_cardio_metrics(session, workout)
+
+        assert metrics is not None
+        assert metrics["distance_m"] == 5020.0
+        assert metrics["avg_pace_s_per_km"] == pytest.approx(442.2, abs=0.1)
+        assert metrics["avg_speed_kmh"] == pytest.approx(8.1, abs=0.1)
+        assert metrics["hr_zone_s"] == [180, 640, 980, 420, 0]
+
+    def test_returns_none_without_garmin_link(self, session):
+        x = make_xunji_train(session, DAY, localid="x1", title="背", movements=[])
+        workout = fuse_workout(session, DAY, xunji=x, match_status="xunji_only")
+        assert query_cardio_metrics(session, workout) is None
+
+    def test_returns_none_when_summary_has_no_cardio_fields(self, session):
+        g = make_garmin_activity(session, DAY, activity_id="s1")
+        g.raw_json = json.dumps({"summary": {"calories": 300}})
+        session.commit()
+        workout = fuse_workout(session, DAY, garmin=g, match_status="garmin_only")
+        assert query_cardio_metrics(session, workout) is None
+
+
 class TestQueryActivityHistory:
     """query_activity_history：按 Workout.tags 精确匹配 + 4 周窗口 + 软删过滤"""
 
@@ -411,7 +550,34 @@ class TestQueryActivityHistory:
         assert result["count"] == 2
         assert result["avg_duration_s"] is None
         assert result["avg_hr"] is None
+        assert result["avg_distance_m"] is None
+        assert result["avg_pace_s_per_km"] is None
         assert len(result["recent"]) == 2
+
+    def test_aggregates_distance_and_pace_from_garmin(self, session):
+        """V4-11：有氧历史带上距离/配速，供 AI 判断跑量是否合适。"""
+        for i, (days_ago, distance, duration) in enumerate(
+            [(3, 5000.0, 2400), (10, 6000.0, 2880)]
+        ):
+            g = make_garmin_activity(
+                session, DAY - timedelta(days=days_ago),
+                activity_id=f"run{i}", activity_type="running", duration_s=duration,
+            )
+            g.raw_json = json.dumps({"summary": {"distance": distance}})
+            session.commit()
+            fuse_workout(
+                session, DAY - timedelta(days=days_ago), garmin=g,
+                match_status="garmin_only",
+            )
+
+        result = query_activity_history(session, "running", DAY)
+
+        assert result["count"] == 2
+        assert result["avg_distance_m"] == pytest.approx(5500.0, abs=0.1)
+        # (2400/5000*1000 + 2880/6000*1000) / 2 = 480.0 秒/公里
+        assert result["avg_pace_s_per_km"] == pytest.approx(480.0, abs=0.1)
+        assert result["recent"][0]["distance_m"] == 5000.0
+        assert result["recent"][0]["avg_pace_s_per_km"] == pytest.approx(480.0, abs=0.1)
 
 
 class TestBuildPromptActivityHistory:

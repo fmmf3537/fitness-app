@@ -24,6 +24,7 @@ from app import models as models_module
 from app.models import (
     AIReport,
     BodyMetric,
+    GarminActivity,
     GarminDaily,
     JobRun,
     LLMCall,
@@ -146,6 +147,102 @@ def _format_duration(seconds: int | None) -> str:
     if minutes < 60:
         return f"{minutes} 分钟"
     return f"{minutes // 60} 小时 {minutes % 60} 分钟"
+
+
+def _format_clock(seconds: int | None) -> str:
+    """秒数 → mm:ss（超 1 小时为 h:mm:ss）；非法值返回 '-'。"""
+    if seconds is None or seconds < 0:
+        return "-"
+    hours, rem = divmod(int(seconds), 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes}:{secs:02d}"
+
+
+def _format_distance(meters: float | None) -> str:
+    if meters is None or meters <= 0:
+        return "-"
+    if meters < 1000:
+        return f"{int(round(meters))} 米"
+    return f"{meters / 1000:.2f} 公里"
+
+
+def _format_pace(seconds_per_km: float | None) -> str:
+    """秒/公里 → 5'32\"/km；非法值返回 '-'。"""
+    if seconds_per_km is None or seconds_per_km <= 0:
+        return "-"
+    total = int(round(seconds_per_km))
+    return f"{total // 60}'{total % 60:02d}\"/km"
+
+
+# 有氧指标：距离/速度/心率分区在佳明原始 summary 里已有，但融合表不落列，
+# 生成点评时按需从 garmin_activity.raw_json 回读（V4-11）。
+HR_ZONE_KEYS: tuple[str, ...] = (
+    "hrTimeInZone_1",
+    "hrTimeInZone_2",
+    "hrTimeInZone_3",
+    "hrTimeInZone_4",
+    "hrTimeInZone_5",
+)
+# 跑步/步行类用「配速」表达强度，其余有氧（骑行/游泳等）用「速度」。
+PACE_ACTIVITY_TYPES: frozenset[str] = frozenset(
+    {"running", "treadmill_running", "trail_running", "walking", "hiking"}
+)
+
+
+def _cardio_metrics_from_summary(
+    summary: dict, duration_s: int | None
+) -> dict | None:
+    """从佳明活动 summary 提取有氧指标；距离/速度/分区全无时返回 None。"""
+    if not isinstance(summary, dict):
+        return None
+    distance_m = _float_or_none(summary.get("distance"))
+    if distance_m is not None and distance_m <= 0:
+        distance_m = None
+    avg_speed = _float_or_none(summary.get("averageSpeed"))  # 米/秒
+    if avg_speed is not None and avg_speed <= 0:
+        avg_speed = None
+    zones = [_int_or_none(summary.get(k)) for k in HR_ZONE_KEYS]
+    has_zone = any(z is not None and z > 0 for z in zones)
+    if distance_m is None and avg_speed is None and not has_zone:
+        return None
+
+    # 配速优先用 时长/距离 推算（与设备口径一致），无时长再退回平均速度
+    pace: float | None = None
+    if distance_m and duration_s:
+        pace = duration_s / distance_m * 1000
+    elif avg_speed:
+        pace = 1000 / avg_speed
+
+    return {
+        "distance_m": round(distance_m, 1) if distance_m else None,
+        "avg_pace_s_per_km": round(pace, 1) if pace else None,
+        "avg_speed_kmh": round(avg_speed * 3.6, 1) if avg_speed else None,
+        "hr_zone_s": zones if has_zone else None,
+    }
+
+
+def query_cardio_metrics(session: Session, workout: Workout) -> dict | None:
+    """读取 workout 关联佳明活动的原始 summary，返回有氧指标。
+
+    无关联活动、无原始数据或原始数据里没有距离/速度/分区时返回 None，
+    调用方据此保持 prompt 与改造前逐字节一致。
+    """
+    if workout.garmin_activity_id is None:
+        return None
+    row = session.get(GarminActivity, workout.garmin_activity_id)
+    if row is None or not row.raw_json:
+        return None
+    try:
+        payload = json.loads(row.raw_json)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return _cardio_metrics_from_summary(
+        payload.get("summary") or {}, workout.duration_s
+    )
 
 
 def _extract_sleep_seconds(sleep_data: dict | None) -> tuple[int | None, int | None]:
@@ -276,9 +373,12 @@ def query_activity_history(
             "count": int,
             "avg_duration_s": int | None,
             "avg_hr": int | None,
+            "avg_distance_m": float | None,        # V4-11，仅有关联佳明距离时有值
+            "avg_pace_s_per_km": float | None,     # V4-11
             "recent": [
                 {"date": "YYYY-MM-DD", "duration_s": int|None,
-                 "avg_hr": int|None, "max_hr": int|None, "calories": int|None},
+                 "avg_hr": int|None, "max_hr": int|None, "calories": int|None,
+                 "distance_m": float|None, "avg_pace_s_per_km": float|None},
                 ...
             ],
         }
@@ -299,22 +399,31 @@ def query_activity_history(
 
     duration_values: list[int] = []
     hr_values: list[int] = []
+    distance_values: list[float] = []
+    pace_values: list[float] = []
+    recent: list[dict] = []
     for w in rows:
         if w.duration_s is not None:
             duration_values.append(w.duration_s)
         if w.avg_hr is not None:
             hr_values.append(w.avg_hr)
-
-    recent = [
-        {
-            "date": w.date.isoformat(),
-            "duration_s": w.duration_s,
-            "avg_hr": w.avg_hr,
-            "max_hr": w.max_hr,
-            "calories": w.calories,
-        }
-        for w in rows
-    ][:limit]
+        # V4-11：有氧距离/配速不在融合表落列，按需回读佳明原始 summary
+        cardio = query_cardio_metrics(session, w) or {}
+        if cardio.get("distance_m"):
+            distance_values.append(cardio["distance_m"])
+        if cardio.get("avg_pace_s_per_km"):
+            pace_values.append(cardio["avg_pace_s_per_km"])
+        recent.append(
+            {
+                "date": w.date.isoformat(),
+                "duration_s": w.duration_s,
+                "avg_hr": w.avg_hr,
+                "max_hr": w.max_hr,
+                "calories": w.calories,
+                "distance_m": cardio.get("distance_m"),
+                "avg_pace_s_per_km": cardio.get("avg_pace_s_per_km"),
+            }
+        )
 
     return {
         "count": len(rows),
@@ -324,7 +433,15 @@ def query_activity_history(
         "avg_hr": (
             int(sum(hr_values) / len(hr_values)) if hr_values else None
         ),
-        "recent": recent,
+        "avg_distance_m": (
+            round(sum(distance_values) / len(distance_values), 1)
+            if distance_values
+            else None
+        ),
+        "avg_pace_s_per_km": (
+            round(sum(pace_values) / len(pace_values), 1) if pace_values else None
+        ),
+        "recent": recent[:limit],
     }
 
 
@@ -445,6 +562,32 @@ def build_session_review_prompt(
         f"最大心率：{workout.get('max_hr') or '-'} bpm"
     )
 
+    # V4-11：有氧距离/配速/心率分区（佳明 summary 回读，无数据时整段不输出）
+    cardio = workout.get("cardio") or {}
+    if cardio:
+        cardio_parts: list[str] = []
+        if cardio.get("distance_m"):
+            cardio_parts.append(f"距离：{_format_distance(cardio['distance_m'])}")
+        if (
+            cardio.get("avg_pace_s_per_km")
+            and (workout.get("tags") or "") in PACE_ACTIVITY_TYPES
+        ):
+            cardio_parts.append(
+                f"平均配速：{_format_pace(cardio['avg_pace_s_per_km'])}"
+            )
+        elif cardio.get("avg_speed_kmh"):
+            cardio_parts.append(f"平均速度：{cardio['avg_speed_kmh']} km/h")
+        if cardio_parts:
+            lines.append(" | ".join(cardio_parts))
+        zones = cardio.get("hr_zone_s") or []
+        zone_parts = [
+            f"Z{i + 1} {_format_clock(sec)}"
+            for i, sec in enumerate(zones)
+            if sec is not None and sec > 0
+        ]
+        if zone_parts:
+            lines.append("心率区间（佳明实测）：" + " | ".join(zone_parts))
+
     lines.append("")
     lines.append("## 动作组次")
     if movements:
@@ -489,7 +632,12 @@ def build_session_review_prompt(
                     part += "【未完成】"
                 lines.append(part)
     else:
-        lines.append("- 无动作数据")
+        if cardio:
+            lines.append(
+                "- 本次为有氧活动，无组次数据（强度以距离、配速与心率区间衡量）"
+            )
+        else:
+            lines.append("- 无动作数据")
 
     # V4-9 F4：逐组心率摘要段（有数据才注入；None/空 → 输出与原版逐字节一致）
     if set_hr and movements:
@@ -542,11 +690,20 @@ def build_session_review_prompt(
                     f"- 平均时长：{_format_duration(avg_dur)} | "
                     f"平均心率：{avg_hr} bpm"
                 )
+            avg_distance = activity_history.get("avg_distance_m")
+            if avg_distance:
+                dist_line = f"- 平均距离：{_format_distance(avg_distance)}"
+                avg_pace = activity_history.get("avg_pace_s_per_km")
+                if avg_pace:
+                    dist_line += f" | 平均配速：{_format_pace(avg_pace)}"
+                lines.append(dist_line)
             recent = activity_history.get("recent") or []
             if recent:
                 lines.append("- 最近记录：")
                 for r in recent:
                     parts: list[str] = []
+                    if r.get("distance_m"):
+                        parts.append(f"距离 {_format_distance(r['distance_m'])}")
                     if r.get("duration_s") is not None:
                         parts.append(f"时长 {_format_duration(r['duration_s'])}")
                     if r.get("avg_hr") is not None:
@@ -775,6 +932,8 @@ def generate_session_review(
         "avg_hr": workout.avg_hr,
         "max_hr": workout.max_hr,
         "movements": movements,
+        # V4-11：有氧活动的距离/配速/心率分区（无关联佳明数据时为 None）
+        "cardio": query_cardio_metrics(session, workout),
         "body_weight": body_weight,
     }
 
