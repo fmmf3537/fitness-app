@@ -202,6 +202,65 @@ class TestCardioPrompt:
         assert "平均配速" not in user
         assert "心率区间" not in user
 
+    def test_renders_cadence_and_half_split(self):
+        """V4-12：步频与前后半程配速/心率进入 prompt。"""
+        cardio = {
+            "distance_m": 4950.0,
+            "avg_pace_s_per_km": 363.6,
+            "avg_speed_kmh": 9.9,
+            "hr_zone_s": None,
+            "avg_cadence_spm": 170.0,
+            "max_cadence_spm": 182.0,
+            "first_half_pace_s_per_km": 333.3,
+            "second_half_pace_s_per_km": 400.0,
+            "first_half_hr": 140.0,
+            "second_half_hr": 150.0,
+            "has_details": True,
+        }
+        user = build_session_review_prompt(
+            self._cardio_workout(cardio=cardio), {}, _recovery_dict()
+        )[1]["content"]
+        assert "步频：170 spm（最高 182）" in user
+        assert (
+            "分段配速：前半程 5'33\"/km（心率 140） → "
+            "后半程 6'40\"/km（心率 150），后半程慢 20.0%"
+        ) in user
+        assert "起步过快" in user
+
+    def test_cycling_split_uses_speed(self):
+        cardio = {
+            "distance_m": 20400.0,
+            "avg_pace_s_per_km": 176.5,
+            "avg_speed_kmh": 20.4,
+            "hr_zone_s": None,
+            "avg_cadence_spm": None,
+            "max_cadence_spm": None,
+            "first_half_pace_s_per_km": 170.0,
+            "second_half_pace_s_per_km": 185.0,
+            "first_half_hr": None,
+            "second_half_hr": None,
+            "has_details": True,
+        }
+        user = build_session_review_prompt(
+            self._cardio_workout(tags="cycling", cardio=cardio), {}, _recovery_dict()
+        )[1]["content"]
+        assert "分段速度：前半程 21.2 km/h → 后半程 19.5 km/h" in user
+        assert "分段配速" not in user
+
+    def test_marks_missing_details(self):
+        """无逐点明细时要如实说明，避免模型臆测后半程。"""
+        cardio = {
+            "distance_m": 4950.0,
+            "avg_pace_s_per_km": 363.6,
+            "avg_speed_kmh": 9.9,
+            "hr_zone_s": None,
+            "has_details": False,
+        }
+        user = build_session_review_prompt(
+            self._cardio_workout(cardio=cardio), {}, _recovery_dict()
+        )[1]["content"]
+        assert "逐点明细：无（仅有汇总）" in user
+
 
 class TestQueryMovementHistory:
     def test_finds_recent_records_and_pr(self, session):
@@ -483,6 +542,52 @@ class TestQueryCardioMetrics:
         session.commit()
         workout = fuse_workout(session, DAY, garmin=g, match_status="garmin_only")
         assert query_cardio_metrics(session, workout) is None
+
+    def test_reads_cadence_and_half_splits_from_details(self, session):
+        """V4-12：步频（双脚口径）与前后半程配速从逐点明细算出。"""
+        g = make_garmin_activity(
+            session, DAY, activity_id="run2", activity_type="running",
+            duration_s=1800, calories=380, avg_hr=145, max_hr=160,
+        )
+        descriptors = [
+            {"metricsIndex": 0, "key": "directTimestamp"},
+            {"metricsIndex": 1, "key": "sumDistance"},
+            {"metricsIndex": 2, "key": "directHeartRate"},
+        ]
+        samples = []
+        for i in range(31):
+            # 前半程 3.0 m/s，后半程 2.5 m/s，共 4950 m / 1800 s
+            distance = i * 180.0 if i <= 15 else 2700 + (i - 15) * 150.0
+            hr = 140.0 if i < 15 else 150.0
+            samples.append({"metrics": [float(i * 60_000), distance, hr]})
+        g.raw_json = json.dumps(
+            {
+                "summary": {
+                    "distance": 4950.0,
+                    "averageSpeed": 2.75,
+                    # 佳明 summary 的平均步频是单脚口径，应换算成 170
+                    "averageRunningCadenceInStepsPerMinute": 85.0,
+                    "maxRunningCadenceInStepsPerMinute": 182.0,
+                },
+                "details": {
+                    "metricDescriptors": descriptors,
+                    "activityDetailMetrics": samples,
+                },
+            }
+        )
+        session.commit()
+        workout = fuse_workout(session, DAY, garmin=g, match_status="garmin_only")
+
+        metrics = query_cardio_metrics(session, workout)
+
+        assert metrics is not None
+        assert metrics["has_details"] is True
+        assert metrics["avg_cadence_spm"] == 170.0
+        assert metrics["max_cadence_spm"] == 182.0
+        assert metrics["first_half_pace_s_per_km"] == pytest.approx(333.3, abs=0.1)
+        assert metrics["second_half_pace_s_per_km"] == pytest.approx(400.0, abs=0.1)
+        assert metrics["first_half_hr"] == 140.0
+        assert metrics["second_half_hr"] == 150.0
 
 
 class TestQueryActivityHistory:

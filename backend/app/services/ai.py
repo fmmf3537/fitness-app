@@ -223,10 +223,129 @@ def _cardio_metrics_from_summary(
     }
 
 
-def query_cardio_metrics(session: Session, workout: Workout) -> dict | None:
-    """读取 workout 关联佳明活动的原始 summary，返回有氧指标。
+def _detail_index(details: dict) -> dict[str, int]:
+    """把 activityDetailMetrics 的 metricDescriptors 转成 键→下标。"""
+    index: dict[str, int] = {}
+    for desc in details.get("metricDescriptors") or []:
+        if not isinstance(desc, dict):
+            continue
+        key, idx = desc.get("key"), desc.get("metricsIndex")
+        if isinstance(key, str) and isinstance(idx, int):
+            index[key] = idx
+    return index
 
-    无关联活动、无原始数据或原始数据里没有距离/速度/分区时返回 None，
+
+def _detail_column(details: dict, key: str) -> list[float | None]:
+    """取出某个指标在逐点采样里的整列值；缺失样本记 None。"""
+    idx = _detail_index(details).get(key)
+    if idx is None:
+        return []
+    column: list[float | None] = []
+    for sample in details.get("activityDetailMetrics") or []:
+        metrics = sample.get("metrics") if isinstance(sample, dict) else None
+        if not isinstance(metrics, list) or idx >= len(metrics):
+            column.append(None)
+            continue
+        value = _float_or_none(metrics[idx])
+        column.append(value)
+    return column
+
+
+def _cadence_from(
+    summary: dict, details: dict | None
+) -> tuple[float | None, float | None]:
+    """返回 (平均步频, 最大步频)，统一为双脚步频 spm。
+
+    佳明 summary 的 averageRunningCadenceInStepsPerMinute 是单脚口径，
+    maxRunningCadenceInStepsPerMinute 是双脚口径；明细里的 directDoubleCadence
+    同样是双脚，优先用它算平均，避免渲染出「平均步频 63」这种误导值。
+    """
+    avg: float | None = None
+    if isinstance(details, dict):
+        values = [
+            v for v in _detail_column(details, "directDoubleCadence")
+            if v is not None and 0 < v < 300
+        ]
+        if values:
+            avg = sum(values) / len(values)
+    if avg is None:
+        single = _float_or_none(summary.get("averageRunningCadenceInStepsPerMinute"))
+        if single and single > 0:
+            avg = single * 2 if single < 120 else single
+    peak = _float_or_none(summary.get("maxRunningCadenceInStepsPerMinute"))
+    if peak is None:
+        peak = _float_or_none(summary.get("maxDoubleCadence"))
+    return (
+        round(avg, 1) if avg else None,
+        round(peak, 1) if peak else None,
+    )
+
+
+def _cardio_splits_from_details(details: dict | None) -> dict | None:
+    """用逐点明细（时间戳 + 累计距离）算前后半程配速与心率。
+
+    佳明 details 里 directTimestamp(ms) 与 sumDistance(m) 是累计值，
+    按时间中点插值取半程距离，即可判断起步是否过快、后半程是否掉速；
+    心率同理。样本不足或距离不增长时返回 None。
+    """
+    if not isinstance(details, dict):
+        return None
+    index = _detail_index(details)
+    t_idx, d_idx = index.get("directTimestamp"), index.get("sumDistance")
+    if t_idx is None or d_idx is None:
+        return None
+    h_idx = index.get("directHeartRate")
+    points: list[tuple[float, float, float | None]] = []
+    for sample in details.get("activityDetailMetrics") or []:
+        metrics = sample.get("metrics") if isinstance(sample, dict) else None
+        if not isinstance(metrics, list) or len(metrics) <= max(t_idx, d_idx):
+            continue
+        timestamp, distance = _float_or_none(metrics[t_idx]), _float_or_none(metrics[d_idx])
+        if timestamp is None or distance is None:
+            continue
+        hr = _float_or_none(metrics[h_idx]) if h_idx is not None and h_idx < len(metrics) else None
+        points.append((timestamp, distance, hr))
+    if len(points) < 10:
+        return None
+    points.sort(key=lambda p: p[0])
+    t0, d0, _ = points[0]
+    t1, d1, _ = points[-1]
+    if t1 - t0 < 60_000 or d1 - d0 <= 0:
+        return None
+
+    mid_t = (t0 + t1) / 2
+    d_mid: float | None = None
+    for prev, cur in zip(points, points[1:]):
+        if prev[0] <= mid_t <= cur[0]:
+            span = cur[0] - prev[0]
+            ratio = (mid_t - prev[0]) / span if span else 0.0
+            d_mid = prev[1] + (cur[1] - prev[1]) * ratio
+            break
+    if d_mid is None:
+        return None
+
+    first_speed = (d_mid - d0) / ((mid_t - t0) / 1000)
+    second_speed = (d1 - d_mid) / ((t1 - mid_t) / 1000)
+    if first_speed <= 0 or second_speed <= 0:
+        return None
+
+    def _avg_hr(start: float, end: float) -> float | None:
+        values = [p[2] for p in points if p[2] and start <= p[0] < end]
+        return round(sum(values) / len(values), 1) if values else None
+
+    return {
+        "first_half_pace_s_per_km": round(1000 / first_speed, 1),
+        "second_half_pace_s_per_km": round(1000 / second_speed, 1),
+        "first_half_hr": _avg_hr(t0, mid_t),
+        "second_half_hr": _avg_hr(mid_t, t1 + 1),
+    }
+
+
+def query_cardio_metrics(session: Session, workout: Workout) -> dict | None:
+    """读取 workout 关联佳明活动的原始数据，返回有氧指标。
+
+    优先汇总（距离/速度/心率分区/步频），有逐点明细时再算前后半程配速
+    与半程心率。无关联活动、无原始数据或任何有氧字段都没有时返回 None，
     调用方据此保持 prompt 与改造前逐字节一致。
     """
     if workout.garmin_activity_id is None:
@@ -240,9 +359,33 @@ def query_cardio_metrics(session: Session, workout: Workout) -> dict | None:
         return None
     if not isinstance(payload, dict):
         return None
-    return _cardio_metrics_from_summary(
-        payload.get("summary") or {}, workout.duration_s
+
+    summary = payload.get("summary") or {}
+    details = payload.get("details")
+    metrics = _cardio_metrics_from_summary(summary, workout.duration_s)
+    avg_cadence, max_cadence = _cadence_from(summary, details)
+    splits = _cardio_splits_from_details(details)
+    if metrics is None and avg_cadence is None and splits is None:
+        return None
+
+    result = dict(metrics or {
+        "distance_m": None,
+        "avg_pace_s_per_km": None,
+        "avg_speed_kmh": None,
+        "hr_zone_s": None,
+    })
+    result["avg_cadence_spm"] = avg_cadence
+    result["max_cadence_spm"] = max_cadence
+    result["has_details"] = bool(
+        isinstance(details, dict) and details.get("activityDetailMetrics")
     )
+    result.update(splits or {
+        "first_half_pace_s_per_km": None,
+        "second_half_pace_s_per_km": None,
+        "first_half_hr": None,
+        "second_half_hr": None,
+    })
+    return result
 
 
 def _extract_sleep_seconds(sleep_data: dict | None) -> tuple[int | None, int | None]:
@@ -587,6 +730,38 @@ def build_session_review_prompt(
         ]
         if zone_parts:
             lines.append("心率区间（佳明实测）：" + " | ".join(zone_parts))
+        # V4-12：步频与前后半程对比（明细缺失时如实说明，避免 Model 臆测）
+        if cardio.get("avg_cadence_spm"):
+            cadence_text = f"步频：{cardio['avg_cadence_spm']:.0f} spm"
+            if cardio.get("max_cadence_spm"):
+                cadence_text += f"（最高 {cardio['max_cadence_spm']:.0f}）"
+            lines.append(cadence_text)
+        first_pace = cardio.get("first_half_pace_s_per_km")
+        second_pace = cardio.get("second_half_pace_s_per_km")
+        if first_pace and second_pace:
+            first_hr = cardio.get("first_half_hr")
+            second_hr = cardio.get("second_half_hr")
+            if (workout.get("tags") or "") in PACE_ACTIVITY_TYPES:
+                label = "分段配速"
+                first_text, second_text = _format_pace(first_pace), _format_pace(second_pace)
+            else:
+                label = "分段速度"
+                first_text = f"{3600 / first_pace:.1f} km/h"
+                second_text = f"{3600 / second_pace:.1f} km/h"
+            segment = f"{label}：前半程 {first_text}"
+            if first_hr:
+                segment += f"（心率 {first_hr:.0f}）"
+            segment += f" → 后半程 {second_text}"
+            if second_hr:
+                segment += f"（心率 {second_hr:.0f}）"
+            diff = (second_pace - first_pace) / first_pace * 100
+            segment += f"，后半程{'慢' if diff > 0 else '快'} {abs(diff):.1f}%"
+            lines.append(segment)
+            lines.append(
+                "（请结合前后半程变化判断是否起步过快、后半程掉速或心率漂移）"
+            )
+        if cardio.get("distance_m") and not cardio.get("has_details"):
+            lines.append("逐点明细：无（仅有汇总），无法计算后半程配速与步频漂移")
 
     lines.append("")
     lines.append("## 动作组次")
