@@ -130,7 +130,7 @@ export default function BackfillPage() {
 
           <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
             <div
-              className="h-full bg-indigo-600 transition-all"
+              className="h-full bg-brand-600 transition-all"
               style={{ width: `${status.percent ?? 0}%` }}
             />
           </div>
@@ -146,7 +146,7 @@ export default function BackfillPage() {
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
                     <div
-                      className="h-full bg-indigo-500 transition-all"
+                      className="h-full bg-brand-500 transition-all"
                       style={{ width: `${progress.percent}%` }}
                     />
                   </div>

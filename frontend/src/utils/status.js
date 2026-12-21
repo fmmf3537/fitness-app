@@ -2,8 +2,8 @@
 export const STATUS_COLORS = {
   auto_matched: 'bg-green-500', // 已匹配
   manual_matched: 'bg-green-500', // 已匹配
-  xunji_only: 'bg-indigo-500', // 仅单源（待匹配）
-  garmin_only: 'bg-indigo-500', // 仅单源（待匹配）
+  xunji_only: 'bg-brand-500', // 仅单源（待匹配）
+  garmin_only: 'bg-brand-500', // 仅单源（待匹配）
   pending: 'bg-amber-500', // 待确认
 }
 

@@ -15,7 +15,7 @@ export default class PageErrorBoundary extends Component {
         <p className="text-lg font-bold text-gray-950 dark:text-white">页面暂时无法显示</p>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">请刷新后重试。如果问题仍然存在，可以先返回训练日历。</p>
         <div className="mt-5 flex justify-center gap-3">
-          <button type="button" onClick={() => window.location.reload()} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+          <button type="button" onClick={() => window.location.reload()} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
             刷新页面
           </button>
           <a href="/" className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">

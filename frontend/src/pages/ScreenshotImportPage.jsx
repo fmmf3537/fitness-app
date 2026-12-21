@@ -43,7 +43,7 @@ function PreviewCard({ card, index, onChange, onConfirm }) {
           <span data-testid={`confirm-result-${index}`} className="text-sm font-medium text-green-700">
             已入库 · {STATUS_LABEL[card.matchStatus] || card.matchStatus}
             {card.workoutId && (
-              <Link to={`/workouts/${card.workoutId}`} className="ml-2 text-indigo-600 underline">
+              <Link to={`/workouts/${card.workoutId}`} className="ml-2 text-brand-600 underline">
                 查看训练
               </Link>
             )}
@@ -182,7 +182,7 @@ function PreviewCard({ card, index, onChange, onConfirm }) {
           {!card.confirmed && (
             <button
               data-testid={`add-set-${index}-${mi}`}
-              className="mt-1 text-xs text-indigo-600"
+              className="mt-1 text-xs text-brand-600"
               onClick={() =>
                 setMovement(mi, { ...mv, sets: [...mv.sets, { weight: 0, unit: 'kg', reps: 1 }] })
               }
@@ -197,7 +197,7 @@ function PreviewCard({ card, index, onChange, onConfirm }) {
         <div className="flex items-center gap-3">
           <button
             data-testid={`add-movement-${index}`}
-            className="text-sm text-indigo-600"
+            className="text-sm text-brand-600"
             onClick={() =>
               setField('movements', [...d.movements, { name: '', sets: [{ weight: 0, unit: 'kg', reps: 1 }] }])
             }
@@ -341,7 +341,7 @@ export default function ScreenshotImportPage() {
 
       <div
         data-testid="drop-zone"
-        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 p-8 text-gray-600 dark:text-gray-400 hover:border-indigo-400"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 p-8 text-gray-600 dark:text-gray-400 hover:border-brand-400"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
@@ -403,7 +403,7 @@ export default function ScreenshotImportPage() {
             正在识别 {files.length} 张截图…
           </p>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200">
-            <div className="h-full w-1/3 animate-pulse rounded-full bg-indigo-600" />
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-brand-600" />
           </div>
           <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
             AI 识别中，通常需要 10–20 秒，请耐心等待

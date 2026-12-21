@@ -90,6 +90,7 @@ describe('Layout 移动端汉堡菜单与底部 Tab', () => {
           <Route element={<Layout />}>
             <Route path="/" element={<div>home</div>} />
             <Route path="/reviews" element={<div>reviews</div>} />
+            <Route path="/workouts/:id" element={<div>detail</div>} />
           </Route>
         </Routes>
       </MemoryRouter>,
@@ -158,5 +159,31 @@ describe('Layout 移动端汉堡菜单与底部 Tab', () => {
     renderLayout()
     const header = screen.getByRole('banner')
     expect(header.className).toContain('pt-[env(safe-area-inset-top)]')
+  })
+
+  it('训练详情页移动端隐藏全局白页头，避免双层页头', () => {
+    render(
+      <MemoryRouter initialEntries={['/workouts/1']}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/workouts/:id" element={<div>detail</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('banner').className).toContain('max-md:hidden')
+  })
+
+  it('教练须知页移动端隐藏全局白页头，避免双层页头', () => {
+    render(
+      <MemoryRouter initialEntries={['/coach-preferences']}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/coach-preferences" element={<div>prefs</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('banner').className).toContain('max-md:hidden')
   })
 })

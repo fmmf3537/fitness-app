@@ -34,9 +34,9 @@ export default function Onboarding() {
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 p-4 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
       <div ref={dialogRef} tabIndex={-1} className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl dark:bg-gray-900">
         <div className="mb-5 flex gap-1" aria-label={`第 ${step + 1} 步，共 ${STEPS.length} 步`}>
-          {STEPS.map((_, index) => <span key={index} className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'}`} />)}
+          {STEPS.map((_, index) => <span key={index} className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-brand-600' : 'bg-gray-200 dark:bg-gray-700'}`} />)}
         </div>
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-xl font-black text-white">{step + 1}</div>
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-xl font-black text-white">{step + 1}</div>
         <h2 id="onboarding-title" className="text-xl font-black text-gray-950 dark:text-white">{item.title}</h2>
         <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">{item.description}</p>
         <div className="mt-6 flex gap-2">

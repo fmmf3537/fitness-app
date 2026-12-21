@@ -16,6 +16,14 @@ function renderPage() {
   )
 }
 
+async function openModelSettings() {
+  const toggle = await screen.findByTestId('llm-settings-toggle')
+  const details = toggle.closest('details')
+  if (details && !details.open) {
+    await userEvent.click(toggle)
+  }
+}
+
 function mockResponse(data, status = 200) {
   return { ok: status >= 200 && status < 300, status, json: async () => data }
 }
@@ -204,6 +212,7 @@ describe('SettingsPage', () => {
 
   it('正常渲染 provider 列表与本月用量', async () => {
     renderPage()
+    await openModelSettings()
     expect(await screen.findByTestId('llm-provider-deepseek')).toBeInTheDocument()
     expect(screen.getByTestId('llm-provider-qwen')).toBeInTheDocument()
     expect(screen.getByTestId('llm-provider-deepseek').textContent).toContain('已配置')
@@ -225,6 +234,7 @@ describe('SettingsPage', () => {
   it('输入新 Key 保存成功显示提示并发起 PUT', async () => {
     const user = userEvent.setup()
     renderPage()
+    await openModelSettings()
     await screen.findByTestId('llm-provider-deepseek')
 
     await user.type(screen.getByTestId('key-input-deepseek'), 'sk-new-key')
@@ -243,6 +253,7 @@ describe('SettingsPage', () => {
   it('勾选设为默认后保存携带 set_default=true', async () => {
     const user = userEvent.setup()
     renderPage()
+    await openModelSettings()
     await screen.findByTestId('llm-provider-qwen')
 
     await user.type(screen.getByTestId('key-input-qwen'), 'sk-qwen')
@@ -264,6 +275,7 @@ describe('SettingsPage', () => {
     installFetch({ putStatus: 400 })
     const user = userEvent.setup()
     renderPage()
+    await openModelSettings()
     await screen.findByTestId('llm-provider-deepseek')
 
     await user.type(screen.getByTestId('key-input-deepseek'), 'sk-bad')
@@ -290,6 +302,7 @@ describe('SettingsPage', () => {
     installFetch({ settings: withKey })
     const user = userEvent.setup()
     renderPage()
+    await openModelSettings()
     await screen.findByTestId('llm-provider-deepseek')
 
     const btn = screen.getByTestId('quick-default-qwen')
@@ -308,6 +321,7 @@ describe('SettingsPage', () => {
 
   it('默认 provider 不提供快捷切换按钮', async () => {
     renderPage()
+    await openModelSettings()
     await screen.findByTestId('llm-provider-deepseek')
     expect(screen.queryByTestId('quick-default-deepseek')).not.toBeInTheDocument()
   })
@@ -339,6 +353,7 @@ describe('SettingsPage', () => {
     })
     const user = userEvent.setup()
     renderPage()
+    await openModelSettings()
 
     const select = await screen.findByTestId('model-select-kimi')
     expect(select).toHaveValue('kimi-k3.1-pro')
@@ -380,6 +395,7 @@ describe('SettingsPage', () => {
     })
     const user = userEvent.setup()
     renderPage()
+    await openModelSettings()
     await screen.findByTestId('model-select-kimi')
 
     await user.click(screen.getByTestId('test-model-kimi'))
@@ -393,6 +409,7 @@ describe('SettingsPage', () => {
 
   it('无连续失败时不显示降级横幅', async () => {
     renderPage()
+    await openModelSettings()
     await screen.findByTestId('llm-provider-deepseek')
     expect(screen.queryByTestId('llm-fallback-banner')).not.toBeInTheDocument()
   })
@@ -435,7 +452,10 @@ describe('SettingsPage', () => {
     renderPage()
     expect(await screen.findByRole('heading', { name: '设置' })).toBeInTheDocument()
     const menu = screen.getByTestId('feature-menu')
-    expect(screen.getByText('训练数据')).toBeInTheDocument()
+    expect(screen.getByText('日常处理')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '教练须知' })).toHaveAttribute('href', '/coach-preferences')
+    expect(screen.getByTestId('settings-pending-card')).toHaveAttribute('href', '/candidates')
+    expect(screen.getByTestId('llm-settings')).not.toHaveAttribute('open')
     const items = [
       ['AI 报告', '/ai-reports'],
       ['复盘中心', '/reviews'],
@@ -445,5 +465,7 @@ describe('SettingsPage', () => {
     for (const [name, href] of items) {
       expect(within(menu).getByRole('link', { name })).toHaveAttribute('href', href)
     }
+    const labels = within(menu).getAllByRole('link').map((link) => link.getAttribute('aria-label'))
+    expect(labels[0]).toBe('待确认队列')
   })
 })

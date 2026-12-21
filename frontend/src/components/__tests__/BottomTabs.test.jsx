@@ -2,13 +2,16 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import BottomTabs from '../BottomTabs'
+import { CandidateQueueContext } from '../useCandidateQueue'
 import { installMatchMedia } from '../../test/mockMatchMedia'
 
-function renderTabs(initialPath = '/') {
+function renderTabs(initialPath = '/', pendingCount = 0) {
   return render(
-    <MemoryRouter initialEntries={[initialPath]}>
-      <BottomTabs />
-    </MemoryRouter>,
+    <CandidateQueueContext.Provider value={{ candidates: [], pendingCount, error: '', loading: false }}>
+      <MemoryRouter initialEntries={[initialPath]}>
+        <BottomTabs />
+      </MemoryRouter>
+    </CandidateQueueContext.Provider>,
   )
 }
 
@@ -38,18 +41,18 @@ describe('BottomTabs 移动端底部 Tab 栏', () => {
     }
   })
 
-  it('激活态 text-brand-700，未激活 text-ink-400', () => {
+  it('激活态 text-brand-700，未激活 text-ink-600', () => {
     renderTabs('/trends')
     const nav = screen.getByTestId('bottom-tabs')
     expect(within(nav).getByRole('link', { name: '趋势' })).toHaveClass('text-brand-700')
-    expect(within(nav).getByRole('link', { name: '日历' })).toHaveClass('text-ink-400')
-    expect(within(nav).getByRole('link', { name: '设置' })).toHaveClass('text-ink-400')
+    expect(within(nav).getByRole('link', { name: '日历' })).toHaveClass('text-ink-600')
+    expect(within(nav).getByRole('link', { name: '设置' })).toHaveClass('text-ink-600')
   })
 
   it('根路由 / 精确匹配激活（/workouts 不激活日历）', () => {
     renderTabs('/workouts')
     const nav = screen.getByTestId('bottom-tabs')
-    expect(within(nav).getByRole('link', { name: '日历' })).toHaveClass('text-ink-400')
+    expect(within(nav).getByRole('link', { name: '日历' })).toHaveClass('text-ink-600')
   })
 
   it('fixed 底部定位 + 底部安全区 padding class', () => {
@@ -64,5 +67,17 @@ describe('BottomTabs 移动端底部 Tab 栏', () => {
     installMatchMedia(false)
     renderTabs()
     expect(screen.queryByTestId('bottom-tabs')).not.toBeInTheDocument()
+  })
+
+  it('有待确认时底栏日历显示徽章，并可一点进入队列', () => {
+    renderTabs('/', 2)
+    const badge = screen.getByTestId('bottom-pending-badge')
+    expect(badge).toHaveTextContent('2')
+    expect(badge).toHaveAttribute('href', '/candidates')
+  })
+
+  it('没有待确认时不显示底栏徽章', () => {
+    renderTabs('/', 0)
+    expect(screen.queryByTestId('bottom-pending-badge')).not.toBeInTheDocument()
   })
 })

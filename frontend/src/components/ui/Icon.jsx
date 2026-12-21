@@ -131,6 +131,16 @@ const ICONS = {
       <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z" />
     </Svg>
   ),
+  close: (p) => (
+    <Svg {...p}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Svg>
+  ),
+  menu: (p) => (
+    <Svg {...p}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </Svg>
+  ),
 }
 
 export default function Icon({ name, size = 18, strokeWidth = 2, className = '' }) {

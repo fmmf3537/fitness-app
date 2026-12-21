@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react'
 import useModalAccessibility from '../hooks/useModalAccessibility'
+import Icon from './ui/Icon'
 
 /**
  * 共享底部抽屉（Bottom Sheet）。
@@ -42,9 +43,9 @@ export default function BottomSheet({ open = true, onClose, title, footer, child
             aria-label="关闭"
             data-dialog-close
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] shrink-0 rounded-md px-2 py-1 text-lg leading-none text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           >
-            ✕
+            <Icon name="close" size={18} />
           </button>
         </div>
         <div data-testid="bottom-sheet-content" className="min-w-0 overflow-x-hidden overflow-y-auto px-4 py-3">

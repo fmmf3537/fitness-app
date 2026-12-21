@@ -96,7 +96,7 @@ export function buildWeightVolumeOption(weeklyVolume, weights, { mobile = false 
         smooth: true,
         yAxisIndex: 0,
         data: weightRows.map((r) => [r.date, r.value]),
-        itemStyle: { color: '#4f46e5' },
+        itemStyle: { color: '#7c3aed' },
       },
       {
         name: '周容量',

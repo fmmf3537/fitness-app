@@ -41,7 +41,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-indigo-600 via-indigo-700 to-indigo-900">
+    <div className="flex min-h-dvh flex-col bg-gradient-banner">
       {/* 品牌区 */}
       <div className="flex flex-1 flex-col items-center justify-center px-8">
         <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white/15 shadow-lg backdrop-blur">
@@ -78,7 +78,7 @@ export default function LoginPage() {
           </svg>
         </div>
         <h1 className="mt-5 text-3xl font-bold tracking-wide text-white">健身看板</h1>
-        <p className="mt-2 text-sm text-indigo-200">训练数据整合 · AI 教练点评 · 趋势洞察</p>
+        <p className="mt-2 text-sm text-brand-200">训练数据整合 · AI 教练点评 · 趋势洞察</p>
       </div>
 
       {/* 登录卡片 */}
@@ -95,7 +95,7 @@ export default function LoginPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mb-4 w-full min-h-[44px] rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900 focus:outline-none"
+            className="mb-4 w-full min-h-[44px] rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900 focus:outline-none"
             placeholder="请输入访问口令"
             required
           />
@@ -107,7 +107,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[44px] rounded-md bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-50"
+            className="w-full min-h-[44px] rounded-xl bg-gradient-brand text-sm font-medium text-white shadow-glow hover:brightness-105 active:brightness-95 disabled:opacity-50"
           >
             {loading ? '登录中…' : '登录'}
           </button>

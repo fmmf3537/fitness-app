@@ -103,10 +103,10 @@ const CARDIO_PAYLOAD = {
 describe('scoreTierColor / truncateOneLiner', () => {
   it('按 V3-4 分档配色', () => {
     expect(scoreTierColor(95)).toBe('#16a34a')
-    expect(scoreTierColor(88)).toBe('#4f46e5')
+    expect(scoreTierColor(88)).toBe('#7c3aed')
     expect(scoreTierColor(60)).toBe('#ca8a04')
     expect(scoreTierColor(30)).toBe('#dc2626')
-    expect(scoreTierColor(null)).toBe('#4f46e5')
+    expect(scoreTierColor(null)).toBe('#7c3aed')
   })
 
   it('one_liner 超长截断', () => {
@@ -243,7 +243,7 @@ describe('drawPoster 六种形态', () => {
     expect(t).toContain('热量')
     expect(t).toContain('486 kcal')
     // PR 明细行
-    expect(t.some((s) => s.includes('🏆') && s.includes('杠铃卧推') && s.includes('65kg×8'))).toBe(true)
+    expect(t.some((s) => s.includes('PR') && s.includes('杠铃卧推') && s.includes('65kg×8'))).toBe(true)
     // 亮点区
     expect(t).toContain('动作亮点')
     expect(t.some((s) => s.includes('杠铃卧推') && s.includes('60kg×10'))).toBe(true)
@@ -256,7 +256,7 @@ describe('drawPoster 六种形态', () => {
     expect(t).toContain('由 健身看板 生成')
     // 分数颜色分档
     const idx = ctx.fillText.mock.calls.findIndex((c) => c[0] === '88')
-    expect(ctx.__fillStyleHistory[idx]).toBe('#4f46e5')
+    expect(ctx.__fillStyleHistory[idx]).toBe('#7c3aed')
   })
 
   it('完整有氧：距离四栏指标、无 "-" 占位、隐藏亮点区', () => {
@@ -270,7 +270,7 @@ describe('drawPoster 六种形态', () => {
     expect(t).not.toContain('总容量')
     expect(t).not.toContain('-')
     expect(t).not.toContain('动作亮点')
-    expect(t.some((s) => s.includes('🏆'))).toBe(false)
+    expect(t.some((s) => s.includes('PR '))).toBe(false)
     expect(t.some((s) => s.includes('本周第 1 次训练'))).toBe(true)
   })
 
@@ -305,11 +305,11 @@ describe('drawPoster 六种形态', () => {
     expect(t).toContain('总容量')
   })
 
-  it('无 PR：不出现 🏆 行', () => {
+  it('无 PR：不出现 PR 行', () => {
     const payload = { ...SCORED_STRENGTH_PAYLOAD, prs: [] }
     const ctx = createMockCtx()
     drawPoster(ctx, buildPosterData(payload))
-    expect(texts(ctx).some((s) => s.includes('🏆'))).toBe(false)
+    expect(texts(ctx).some((s) => s.startsWith('PR '))).toBe(false)
   })
 
   it('无亮点：力量但 highlights 为空时隐藏亮点区', () => {

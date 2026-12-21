@@ -5,7 +5,7 @@ export default function EmptyState({ icon, title, description, action, testId })
       className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-6 text-center shadow-sm"
     >
       {icon != null && (
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 dark:bg-brand-950/50 text-brand-500">
           {icon}
         </div>
       )}

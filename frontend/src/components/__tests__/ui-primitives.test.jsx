@@ -14,7 +14,7 @@ import { ToastProvider } from '../ui/Toast'
 import { useToast } from '../ui/useToast'
 
 describe('Button', () => {
-  it('primary 含 bg-indigo-600 与 min-h-[44px]', () => {
+  it('primary 含 bg-brand-600 与 min-h-[44px]', () => {
     render(<Button>保存</Button>)
     const btn = screen.getByRole('button', { name: '保存' })
     expect(btn).toHaveClass('bg-gradient-brand')
@@ -34,7 +34,7 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toHaveClass('bg-red-600')
 
     rerender(<Button variant="ghost">幽灵</Button>)
-    expect(screen.getByRole('button')).toHaveClass('text-indigo-600')
+    expect(screen.getByRole('button')).toHaveClass('text-brand-600')
   })
 
   it('disabled 含 disabled:opacity-50；fullWidth 含 w-full', () => {
@@ -73,7 +73,7 @@ describe('Card', () => {
 describe('Badge', () => {
   it('indigo / amber 变体类名；未知回退 gray', () => {
     const { rerender } = render(<Badge variant="indigo">I</Badge>)
-    expect(screen.getByText('I')).toHaveClass('bg-indigo-100', 'text-indigo-700')
+    expect(screen.getByText('I')).toHaveClass('bg-brand-100', 'text-brand-700')
 
     rerender(<Badge variant="amber">A</Badge>)
     expect(screen.getByText('A')).toHaveClass('bg-amber-100', 'text-amber-800')

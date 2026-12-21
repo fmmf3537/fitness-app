@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Layout from '../Layout'
 import BottomTabs from '../BottomTabs'
+import { CandidateQueueContext } from '../useCandidateQueue'
 import Card from '../ui/Card'
 import { applyDarkClass, initDarkModeListener } from '../../utils/darkMode'
 import { installMatchMedia } from '../../test/mockMatchMedia'
@@ -55,9 +56,11 @@ describe('暗色类映射抽查', () => {
   it('BottomTabs 含 dark:bg-gray-900', () => {
     installMatchMedia(true)
     render(
-      <MemoryRouter>
-        <BottomTabs />
-      </MemoryRouter>,
+      <CandidateQueueContext.Provider value={{ candidates: [], pendingCount: 0, error: '', loading: false }}>
+        <MemoryRouter>
+          <BottomTabs />
+        </MemoryRouter>
+      </CandidateQueueContext.Provider>,
     )
     expect(screen.getByTestId('bottom-tabs')).toHaveClass('dark:bg-gray-900/95')
   })

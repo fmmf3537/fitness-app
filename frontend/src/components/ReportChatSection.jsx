@@ -189,9 +189,9 @@ export default function ReportChatSection({ reportId }) {
 
   const userBubbleClass = (m) => {
     const base = 'max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm px-3 py-2 text-sm text-white'
-    if (m.failed) return `${base} border-2 border-red-300 bg-indigo-600/70`
-    if (m.pending) return `${base} bg-indigo-600 opacity-70`
-    return `${base} bg-indigo-600`
+    if (m.failed) return `${base} border-2 border-red-300 bg-brand-600/70`
+    if (m.pending) return `${base} bg-brand-600 opacity-70`
+    return `${base} bg-brand-600`
   }
 
   if (!expanded) {
@@ -200,7 +200,7 @@ export default function ReportChatSection({ reportId }) {
         type="button"
         data-testid="chat-expand-btn"
         onClick={() => setExpanded(true)}
-        className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/50 text-sm font-medium text-indigo-700 dark:text-indigo-300 active:bg-indigo-100 dark:active:bg-indigo-900"
+        className="mt-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand-200 dark:border-brand-800 bg-brand-50/50 dark:bg-brand-950/50 text-sm font-medium text-brand-700 dark:text-brand-300 active:bg-brand-100 dark:active:bg-brand-900"
       >
         <ChatExpandIcon />
         就这份复盘追问教练
@@ -211,7 +211,7 @@ export default function ReportChatSection({ reportId }) {
   return (
     <div
       data-testid="chat-section"
-      className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50/50 dark:bg-indigo-950/50 p-4"
+      className="mt-4 rounded-lg border border-brand-200 bg-brand-50/50 dark:bg-brand-950/50 p-4"
     >
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">追问 AI 教练</h3>
@@ -313,7 +313,7 @@ export default function ReportChatSection({ reportId }) {
           rows={1}
           maxLength={1000}
           placeholder="输入你的问题（回车发送，Shift+回车换行）"
-          className="max-h-36 min-h-[44px] min-w-0 flex-1 resize-none rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          className="max-h-36 min-h-[44px] min-w-0 flex-1 resize-none rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
         />
         <Button
           variant="primary"

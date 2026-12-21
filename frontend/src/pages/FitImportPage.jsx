@@ -75,7 +75,7 @@ export default function FitImportPage() {
 
       <div
         data-testid="drop-zone"
-        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 p-8 text-gray-600 dark:text-gray-400 hover:border-indigo-400"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 p-8 text-gray-600 dark:text-gray-400 hover:border-brand-400"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
@@ -117,7 +117,7 @@ export default function FitImportPage() {
         <div data-testid="import-progress" className="rounded-xl bg-gray-50 dark:bg-gray-950 p-3">
           <p className="text-xs font-medium text-gray-700 dark:text-gray-300">正在解析并导入文件…</p>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200">
-            <div className="h-full w-1/3 animate-pulse rounded-full bg-indigo-600" />
+            <div className="h-full w-1/3 animate-pulse rounded-full bg-brand-600" />
           </div>
           <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">通常需要几秒到几十秒</p>
         </div>
@@ -142,7 +142,7 @@ export default function FitImportPage() {
               <Link
                 data-testid="workout-link"
                 to={`/workouts/${result.workout_id}`}
-                className="ml-2 text-indigo-600 underline"
+                className="ml-2 text-brand-600 underline"
               >
                 查看训练
               </Link>

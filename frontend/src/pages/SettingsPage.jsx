@@ -24,14 +24,14 @@ function MenuRow({ to, icon, chip, label, sub, count, testId }) {
       <IconChip icon={icon} variant={chip} />
       <span className="min-w-0 flex-1">
         <span className="block font-medium text-ink-900 dark:text-gray-100">{label}</span>
-        {sub && <span className="mt-0.5 block text-xs text-ink-400 dark:text-gray-400">{sub}</span>}
+        {sub && <span className="mt-0.5 block text-xs text-ink-600 dark:text-gray-400">{sub}</span>}
       </span>
       {count != null && (
-        <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] text-ink-400 dark:bg-gray-800">
+        <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] text-ink-600 dark:bg-gray-800">
           {count}
         </span>
       )}
-      <span className="text-ink-400" aria-hidden="true">
+      <span className="text-ink-600" aria-hidden="true">
         <Icon name="arrow" size={16} strokeWidth={1.8} />
       </span>
     </Link>
@@ -39,7 +39,7 @@ function MenuRow({ to, icon, chip, label, sub, count, testId }) {
 }
 
 function GroupTitle({ children }) {
-  return <h2 className="mx-1 mb-2 mt-5 text-[11.5px] font-semibold tracking-wide text-ink-400">{children}</h2>
+  return <h2 className="mx-1 mb-2 mt-5 text-[11.5px] font-semibold tracking-wide text-ink-600">{children}</h2>
 }
 
 export default function SettingsPage() {
@@ -220,30 +220,34 @@ export default function SettingsPage() {
 
       {/* 数据状态条（替代原头像卡：无账号体系，只呈现真实数据） */}
       <div className="mt-4 grid grid-cols-3 gap-2">
-        <div className="rounded-2xl border border-line bg-white p-3 shadow-card dark:border-gray-800 dark:bg-gray-900">
-          <p className="text-[10.5px] text-ink-400">待确认队列</p>
+        <Link
+          to="/candidates"
+          data-testid="settings-pending-card"
+          className="rounded-2xl border border-line bg-white p-3 shadow-card dark:border-gray-800 dark:bg-gray-900"
+        >
+          <p className="text-[10.5px] text-ink-600">待确认队列</p>
           <p className={`mt-1 text-base font-black ${pendingCount > 0 ? 'text-amber-600' : 'text-ink-900 dark:text-white'}`}>
             {pendingCount ?? '—'}
           </p>
-        </div>
+        </Link>
         <div className="rounded-2xl border border-line bg-white p-3 shadow-card dark:border-gray-800 dark:bg-gray-900">
-          <p className="text-[10.5px] text-ink-400">本月 AI 用量</p>
+          <p className="text-[10.5px] text-ink-600">本月 AI 用量</p>
           <p className="mt-1 text-base font-black text-ink-900 dark:text-white">
             {usage ? `¥${usage.total_cost.toFixed(2)}` : '—'}
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-white p-3 shadow-card dark:border-gray-800 dark:bg-gray-900">
-          <p className="text-[10.5px] text-ink-400">LLM</p>
+          <p className="text-[10.5px] text-ink-600">LLM</p>
           <p className={`mt-1 text-base font-black ${llmConfigured > 0 ? 'text-emerald-600' : 'text-ink-900 dark:text-white'}`}>
             {settings ? (llmConfigured > 0 ? '已配置' : '未配置') : '—'}
           </p>
         </div>
       </div>
 
-      <GroupTitle>训练数据</GroupTitle>
+      <GroupTitle>日常处理</GroupTitle>
       <Card className="px-3.5 py-1.5" testId="feature-menu">
-        <MenuRow to="/import" icon="sync" chip="blue" label="数据导入" />
         <MenuRow to="/candidates" icon="alert" chip="amber" label="待确认队列" count={pendingCount ?? null} />
+        <MenuRow to="/import" icon="sync" chip="blue" label="数据导入" />
         <MenuRow to="/reviews" icon="doc" chip="green" label="复盘中心" />
         <MenuRow to="/ai-reports" icon="sparkle" chip="violet" label="AI 报告" />
       </Card>
@@ -321,11 +325,15 @@ export default function SettingsPage() {
 
       <GroupTitle>AI 教练</GroupTitle>
       <Card className="px-3.5 py-1.5">
-        <MenuRow to="/coach?tab=prefs" icon="coach" chip="blue" label="教练须知" />
+        <MenuRow to="/coach-preferences" icon="coach" chip="blue" label="教练须知" />
         <MenuRow to="/exercise-mappings" icon="dumbbell" chip="violet" label="动作映射" />
       </Card>
 
-      <Card className="mt-3">
+      <details className="mt-5 rounded-[20px] border border-line bg-white p-4 shadow-card dark:border-gray-800 dark:bg-gray-900" data-testid="llm-settings">
+        <summary data-testid="llm-settings-toggle" className="flex min-h-11 cursor-pointer items-center text-sm font-bold text-ink-900 dark:text-gray-100">
+          模型配置
+        </summary>
+      <Card className="mt-3 hover:shadow-card">
         <h2 className="mb-3 text-sm font-bold text-ink-900 dark:text-gray-100">LLM Key 配置</h2>
         {!settings && !error && <Skeleton className="h-20" />}
         <div className="space-y-3">
@@ -384,7 +392,7 @@ export default function SettingsPage() {
                     )}
                   </p>
                   {p.models.find((m) => m.id === modelSelections[p.name])?.pricing_note && (
-                    <p className="mt-1 text-[11px] leading-4 text-ink-400">
+                    <p className="mt-1 text-[11px] leading-4 text-ink-600">
                       {p.models.find((m) => m.id === modelSelections[p.name]).pricing_note}
                     </p>
                   )}
@@ -398,7 +406,7 @@ export default function SettingsPage() {
                     >
                       {modelTesting[p.name] ? '测试中…' : '测试可用性'}
                     </Button>
-                    <span className="text-[11px] leading-4 text-ink-400">
+                    <span className="text-[11px] leading-4 text-ink-600">
                       {p.has_key ? '真实最小调用，产生少量 token 费用' : '请先保存 API Key'}
                     </span>
                   </div>
@@ -426,7 +434,7 @@ export default function SettingsPage() {
                       )}
                     </div>
                   )}
-                  <p className="mt-2 text-[11px] leading-4 text-ink-400">
+                  <p className="mt-2 text-[11px] leading-4 text-ink-600">
                     费用按实际 token 与缓存读写明细估算，以平台账单为准
                   </p>
                 </div>
@@ -517,6 +525,7 @@ export default function SettingsPage() {
           </div>
         )}
       </Card>
+      </details>
 
       <section data-testid="deleted-workouts" className="mt-6">
         <h2 className="mb-2 text-base font-bold text-ink-900 dark:text-gray-100">已删除的训练</h2>
@@ -547,7 +556,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <p className="mt-8 text-center text-[11px] leading-5 text-ink-400">
+      <p className="mt-8 text-center text-[11px] leading-5 text-ink-600">
         健身看板 · 数据保存在本地
       </p>
     </div>

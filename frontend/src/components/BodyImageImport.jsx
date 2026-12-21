@@ -108,7 +108,7 @@ export default function BodyImageImport({ onImported }) {
         <>
           <div
             data-testid="scale-drop-zone"
-            className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-950 p-6 text-sm text-gray-600 dark:text-gray-400 hover:border-indigo-400"
+            className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-950 p-6 text-sm text-gray-600 dark:text-gray-400 hover:border-brand-400"
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault()
@@ -138,7 +138,7 @@ export default function BodyImageImport({ onImported }) {
             <div data-testid="extract-progress" className="rounded-xl bg-gray-50 dark:bg-gray-950 p-3">
               <p className="text-xs font-medium text-gray-700 dark:text-gray-300">AI 识别中…</p>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200">
-                <div className="h-full w-1/3 animate-pulse rounded-full bg-indigo-600" />
+                <div className="h-full w-1/3 animate-pulse rounded-full bg-brand-600" />
               </div>
               <p className="mt-2 text-xs text-gray-600 dark:text-gray-400">
                 AI 识别中，通常需要 10–20 秒，请耐心等待

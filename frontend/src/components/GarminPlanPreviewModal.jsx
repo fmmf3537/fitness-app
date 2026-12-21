@@ -175,7 +175,7 @@ function MappingEditor({ movement, onClose, onSaved }) {
             {movement.category} / {movement.exerciseName || '（空）'}
           </p>
           {selected && (
-            <p data-testid="edit-selected" className="mt-1 text-xs font-medium text-indigo-600 dark:text-indigo-300">
+            <p data-testid="edit-selected" className="mt-1 text-xs font-medium text-brand-600 dark:text-brand-300">
               已选：{selected.name}
             </p>
           )}
@@ -357,7 +357,7 @@ function PreviewContent({ preview, isReschedule = false, onEditMapping }) {
                 <p className="mt-0.5 text-xs text-ink-500 dark:text-gray-400">{movement.garmin_display_name}</p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className="text-[10px] text-ink-400 dark:text-gray-500">
+                <span className="text-[10px] text-ink-600 dark:text-gray-500">
                   {['p0_verified', 'p2_verified', 'p3_verified'].includes(movement.support_level) ? '已端到端验证' : '目录映射已确认 · 待远端验收'}
                 </span>
                 {onEditMapping && (
@@ -399,7 +399,7 @@ function PreviewContent({ preview, isReschedule = false, onEditMapping }) {
         ))}
       </div>
 
-      <div className="text-[11px] leading-5 text-ink-400 dark:text-gray-500">
+      <div className="text-[11px] leading-5 text-ink-600 dark:text-gray-500">
         <p>休息总计 {stats.rest_seconds ?? 0} 秒 · RepeatGroup {stats.repeat_groups ?? 0} 个</p>
         <p className="mt-1 break-all">来源哈希：{preview.source_hash}</p>
         {(sync?.workout_id || sync?.workout_schedule_id) && (

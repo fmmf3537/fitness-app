@@ -59,7 +59,7 @@ export default function WorkoutListPage() {
             to="/"
             className="inline-flex min-h-[44px] items-center text-brand-600 hover:underline"
           >
-            ← 返回日历
+            返回日历
           </Link>
         }
       />
@@ -73,11 +73,6 @@ export default function WorkoutListPage() {
         subtitle="当日全部训练记录"
         back
       />
-      <div className="mb-4 mt-4">
-        <Link to="/" className="text-sm font-semibold text-brand-600 hover:underline">
-          ← 返回日历
-        </Link>
-      </div>
       {error && (
         <ErrorState
           message={`加载失败：${error}`}

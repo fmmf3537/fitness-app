@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import useIsMobile from '../hooks/useIsMobile'
+import { useCandidateQueue } from './useCandidateQueue'
 
 /** lucide 风格线条图标（内联 SVG，不引新依赖） */
 function Icon({ children }) {
@@ -76,6 +77,7 @@ const TABS = [
  */
 export default function BottomTabs() {
   const isMobile = useIsMobile()
+  const { pendingCount } = useCandidateQueue()
   if (!isMobile) return null
 
   return (
@@ -84,33 +86,44 @@ export default function BottomTabs() {
       className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(46,49,90,0.06)] backdrop-blur-xl dark:border-gray-700 dark:bg-gray-900/95"
     >
       {TABS.map(({ to, label, end, Icon: TabIcon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) =>
-            `flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold ${
-              isActive ? 'text-brand-700 dark:text-brand-300' : 'text-ink-400 dark:text-gray-500'
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <span
-                className={`flex h-[30px] w-[30px] items-center justify-center rounded-[10px] transition ${
-                  isActive ? 'bg-brand-100 dark:bg-brand-900/50' : ''
-                }`}
-              >
-                <TabIcon />
-              </span>
-              <span>{label}</span>
-              <span
-                aria-hidden="true"
-                className={`h-1 w-1 rounded-full ${isActive ? 'bg-brand-600 dark:bg-brand-400' : 'bg-transparent'}`}
-              />
-            </>
+        <div key={to} className="relative flex flex-1">
+          <NavLink
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold ${
+                isActive ? 'text-brand-700 dark:text-brand-300' : 'text-ink-600 dark:text-gray-300'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span
+                  className={`flex h-[30px] w-[30px] items-center justify-center rounded-[10px] transition ${
+                    isActive ? 'bg-brand-100 dark:bg-brand-900/50' : ''
+                  }`}
+                >
+                  <TabIcon />
+                </span>
+                <span>{label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`h-1 w-1 rounded-full ${isActive ? 'bg-brand-600 dark:bg-brand-400' : 'bg-transparent'}`}
+                />
+              </>
+            )}
+          </NavLink>
+          {to === '/' && pendingCount > 0 && (
+            <Link
+              to="/candidates"
+              data-testid="bottom-pending-badge"
+              aria-label={`${pendingCount} 条待确认`}
+              className="absolute right-[calc(50%-22px)] top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white"
+            >
+              {pendingCount}
+            </Link>
           )}
-        </NavLink>
+        </div>
       ))}
     </nav>
   )

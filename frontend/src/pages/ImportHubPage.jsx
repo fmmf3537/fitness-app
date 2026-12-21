@@ -118,7 +118,7 @@ export default function ImportHubPage() {
           >
             <Card>
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-950/50 text-brand-600">
                   <Icon />
                 </div>
                 <div className="min-w-0 flex-1">

@@ -78,7 +78,7 @@ function ContextRefs({ refs }) {
   if (refs.memories) parts.push(`${refs.memories} 条对话记忆`)
   if (!parts.length) return null
   return (
-    <div data-testid="chat-context-refs" className="mt-1 rounded-lg bg-indigo-50 px-2 py-1.5 text-[11px] leading-5 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+    <div data-testid="chat-context-refs" className="mt-1 rounded-lg bg-brand-50 px-2 py-1.5 text-[11px] leading-5 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
       <span>参考：{parts.join(' · ')}</span>
       {(refs.training_data_through || refs.plan_fetched_at) && (
         <span className="block text-gray-500 dark:text-gray-400">
@@ -264,7 +264,7 @@ export default function CoachChatPage({ embedded = false }) {
         )}
         {loaded && messages.length === 0 && !sending && (
           <div className="mx-auto w-full max-w-xl py-2 sm:py-8">
-            <div className="mb-4 rounded-[20px] border border-line bg-gradient-soft p-5 text-center shadow-card dark:border-gray-800 dark:from-indigo-950/60 dark:to-gray-900 sm:mb-6 sm:p-6">
+            <div className="mb-4 rounded-[20px] border border-line bg-gradient-soft p-5 text-center shadow-card dark:border-gray-800 dark:from-brand-950/60 dark:to-gray-900 sm:mb-6 sm:p-6">
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-brand text-white shadow-glow"><Icon name="sparkle" size={22} /></div>
             <EmptyState
               testId="chat-empty"
@@ -272,11 +272,11 @@ export default function CoachChatPage({ embedded = false }) {
               description="比如「我深蹲时膝盖疼，下周训练怎么调？」"
             />
             </div>
-            <p className="mb-2 text-xs font-semibold text-ink-400 dark:text-gray-300">快捷提问</p>
+            <p className="mb-2 text-xs font-semibold text-ink-600 dark:text-gray-300">快捷提问</p>
             <div className="grid grid-cols-2 gap-2">
               {QUICK_QUESTIONS.map((question) => (
                 <button key={question} type="button" onClick={() => setInput(question)} className="flex min-h-11 items-center gap-1 rounded-[14px] border border-line bg-white px-3 text-left text-xs font-medium text-ink-600 shadow-card transition hover:-translate-y-0.5 hover:border-brand-300 hover:text-brand-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 sm:text-sm">
-                  {question} <span aria-hidden="true" className="float-right text-indigo-500">→</span>
+                  {question} <Icon name="arrow" size={14} className="ml-auto shrink-0 text-brand-600" />
                 </button>
               ))}
             </div>
@@ -337,7 +337,7 @@ export default function CoachChatPage({ embedded = false }) {
           <div className="flex justify-start">
             <div
               data-testid="chat-thinking"
-              className="rounded-2xl rounded-bl-sm border border-line bg-white px-3 py-2 text-sm text-ink-400 shadow-card dark:border-gray-800 dark:bg-gray-900"
+              className="rounded-2xl rounded-bl-sm border border-line bg-white px-3 py-2 text-sm text-ink-600 shadow-card dark:border-gray-800 dark:bg-gray-900"
             >
               <span className="mr-2">教练思考中</span>
               <span className="inline-flex gap-1" aria-hidden="true"><i className="thinking-dot">●</i><i className="thinking-dot">●</i><i className="thinking-dot">●</i></span>

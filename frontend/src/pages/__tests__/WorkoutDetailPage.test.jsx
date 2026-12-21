@@ -36,8 +36,37 @@ const WORKOUT = {
     { t: 1754, hr: 118 },
     { t: 1755, hr: 122 },
   ],
-  xunji_raw: { source: 'xunji', foo: 'bar' },
-  garmin_raw: { source: 'garmin', activity_id: 'g1' },
+  xunji_raw: {
+    source: 'xunji',
+    title: '胸部训练',
+    datestr: '2026-08-03',
+    note: '状态不错',
+    localid: 'x1',
+    start: 1754186400000,
+    end: 1754190000000,
+    movements: [
+      {
+        name: '卧推',
+        sets: [{ weight: 60, unit: 'kg', reps: 10, done: true }],
+      },
+    ],
+    foo: 'bar',
+  },
+  garmin_raw: {
+    source: 'garmin',
+    activity_id: 'g1',
+    summary: {
+      activityId: 'g1',
+      activityName: '力量训练',
+      activityType: { typeKey: 'strength_training' },
+      startTimeLocal: '2026-08-03 18:00:00',
+      duration: 3600,
+      calories: 350,
+      averageHR: 120,
+      maxHR: 158,
+      distance: 0,
+    },
+  },
 }
 
 function renderPage() {
@@ -59,11 +88,14 @@ describe('WorkoutDetailPage', () => {
   it('渲染摘要数据', async () => {
     renderPage()
     expect(await screen.findByText('胸部训练')).toBeInTheDocument()
+    expect(screen.getByTestId('workout-detail-header')).toHaveTextContent('胸部训练')
+    expect(screen.getByRole('button', { name: '返回' })).toBeInTheDocument()
+    expect(screen.queryByText('← 返回日历')).not.toBeInTheDocument()
     expect(screen.getByText('1 小时')).toBeInTheDocument()
     expect(screen.getByText('350 千卡')).toBeInTheDocument()
     expect(screen.getByText('120 bpm')).toBeInTheDocument()
     expect(screen.getByText('158 bpm')).toBeInTheDocument()
-    expect(screen.getByText('350 千卡')).toHaveClass('text-white')
+    expect(screen.getByTestId('summary-card')).toBeInTheDocument()
     expect(globalThis.fetch).toHaveBeenCalledWith(
       '/api/workouts/1',
       expect.objectContaining({
@@ -72,15 +104,15 @@ describe('WorkoutDetailPage', () => {
     )
   })
 
-  it('融合标签页显示组次表和心率图', async () => {
+  it('融合标签页显示组次和心率图', async () => {
     renderPage()
     expect(await screen.findByText('卧推')).toBeInTheDocument()
     expect(screen.getByText(/60\s*kg\s*×\s*10/)).toBeInTheDocument()
-    expect(screen.getByText('RPE 8')).toBeInTheDocument()
+    expect(screen.getByText(/RPE 8/)).toBeInTheDocument()
+    expect(screen.getByText(/已完成/)).toBeInTheDocument()
+    expect(screen.getByTestId('set-row')).toBeInTheDocument()
     expect(screen.getByTestId('hr-chart')).toBeInTheDocument()
-    // 窄屏可横向滚动：组次表外层包 overflow-x-auto 容器
-    const table = screen.getByRole('table')
-    expect(table.parentElement).toHaveClass('overflow-x-auto')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
   it('切换到训记原始 / 佳明原始标签', async () => {
@@ -89,11 +121,20 @@ describe('WorkoutDetailPage', () => {
     await screen.findByText('卧推')
 
     await user.click(screen.getByRole('tab', { name: '训记原始' }))
-    expect(screen.getByTestId('xunji-raw').textContent).toContain('"foo"')
-    expect(screen.queryByText('卧推')).not.toBeInTheDocument()
+    const xunji = screen.getByTestId('xunji-raw')
+    expect(xunji).toHaveTextContent('胸部训练')
+    expect(xunji).toHaveTextContent('2026-08-03')
+    expect(xunji).toHaveTextContent('状态不错')
+    expect(xunji).toHaveTextContent('bar')
+    expect(xunji.textContent).toContain('"foo"')
+    expect(screen.queryByTestId('hr-chart')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: '佳明原始' }))
-    expect(screen.getByTestId('garmin-raw').textContent).toContain('"g1"')
+    const garmin = screen.getByTestId('garmin-raw')
+    expect(garmin).toHaveTextContent('力量训练')
+    expect(garmin).toHaveTextContent('力量训练')
+    expect(garmin).toHaveTextContent('g1')
+    expect(garmin.textContent).toContain('"g1"')
 
     await user.click(screen.getByRole('tab', { name: '融合' }))
     expect(screen.getByText('卧推')).toBeInTheDocument()

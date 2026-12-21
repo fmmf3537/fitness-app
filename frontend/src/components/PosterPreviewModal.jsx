@@ -40,7 +40,7 @@ export default function PosterPreviewModal({ dataUrl, sharing, saving, shareErro
             data-testid="poster-save-btn"
             disabled={saving}
             onClick={onSave}
-            className="flex-1 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="flex-1 rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {saving ? '保存中…' : native ? '保存到本地' : '下载 PNG'}
           </button>
@@ -49,7 +49,7 @@ export default function PosterPreviewModal({ dataUrl, sharing, saving, shareErro
             data-testid="poster-share-btn"
             disabled={sharing}
             onClick={onShare}
-            className="flex-1 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="flex-1 rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {sharing ? '处理中…' : '分享…'}
           </button>}

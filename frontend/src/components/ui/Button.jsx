@@ -7,11 +7,11 @@ const VARIANT_CLASS = {
   secondary: 'border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 active:bg-gray-100',
   danger: 'border border-red-300 bg-white dark:bg-gray-900 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 active:bg-red-100',
   dangerSolid: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
-  ghost: 'px-3 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 active:bg-indigo-100',
+  ghost: 'px-3 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50 active:bg-brand-100',
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 
 const SIZE_CLASS = {
   compact: 'min-h-9 px-3 text-xs',

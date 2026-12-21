@@ -594,32 +594,32 @@ export default function ExerciseMappingsPage() {
         <section data-testid="coverage-panel" className="space-y-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <Card className="p-3">
-              <p className="text-[10.5px] text-ink-400 dark:text-gray-400">总动作 / 已映射</p>
+              <p className="text-[10.5px] text-ink-600 dark:text-gray-400">总动作 / 已映射</p>
               <p className="mt-1 text-base font-black text-ink-900 dark:text-white">
                 <span data-testid="coverage-total">{coverage.total}</span>
                 {' / '}
                 <span data-testid="coverage-with-candidate">{cov.with_candidate}</span>
-                <span className="ml-1 text-xs font-medium text-ink-400 dark:text-gray-400">
+                <span className="ml-1 text-xs font-medium text-ink-600 dark:text-gray-400">
                   ({cov.with_candidate_pct}%)
                 </span>
               </p>
             </Card>
             <Card className="p-3">
-              <p className="text-[10.5px] text-ink-400 dark:text-gray-400">可信候选</p>
+              <p className="text-[10.5px] text-ink-600 dark:text-gray-400">可信候选</p>
               <p className="mt-1 text-base font-black text-ink-900 dark:text-white">
                 <span data-testid="coverage-high">{cov.high}</span>
-                <span className="ml-1 text-xs font-medium text-ink-400 dark:text-gray-400">
+                <span className="ml-1 text-xs font-medium text-ink-600 dark:text-gray-400">
                   ({cov.high_pct}%)
                 </span>
               </p>
             </Card>
             <Card className="p-3">
-              <p className="text-[10.5px] text-ink-400 dark:text-gray-400">力量类覆盖</p>
+              <p className="text-[10.5px] text-ink-600 dark:text-gray-400">力量类覆盖</p>
               <p className="mt-1 text-base font-black text-ink-900 dark:text-white">
                 <span data-testid="coverage-strength">
                   {cov.strength_with_candidate}/{cov.strength_total}
                 </span>
-                <span className="ml-1 text-xs font-medium text-ink-400 dark:text-gray-400">
+                <span className="ml-1 text-xs font-medium text-ink-600 dark:text-gray-400">
                   ({cov.strength_with_candidate_pct}%)
                 </span>
               </p>
@@ -684,7 +684,7 @@ export default function ExerciseMappingsPage() {
         </label>
         <span
           data-testid="relation-filter-scope-hint"
-          className="pb-2.5 text-[11px] text-ink-400 dark:text-gray-500"
+          className="pb-2.5 text-[11px] text-ink-600 dark:text-gray-500"
         >
           仅筛选当前页
         </span>
@@ -749,16 +749,16 @@ export default function ExerciseMappingsPage() {
                           <span
                             data-testid="decision-source-badge"
                             title="继承旧规则的批量使用政策，非逐条人工语义确认（ADR §10.1）"
-                            className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-200"
+                            className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 dark:bg-brand-950/40 dark:text-brand-200"
                           >
                             沿用旧政策
                           </span>
                         )}
-                        <span className="text-[11px] text-ink-400 dark:text-gray-400">
+                        <span className="text-[11px] text-ink-600 dark:text-gray-400">
                           {weightLabel(row.weight_strategy)}
                         </span>
                         {row.candidate_count > 0 && (
-                          <span className="text-[11px] text-ink-400 dark:text-gray-400">
+                          <span className="text-[11px] text-ink-600 dark:text-gray-400">
                             {row.candidate_count} 个候选
                           </span>
                         )}
@@ -902,7 +902,7 @@ export default function ExerciseMappingsPage() {
                     ? `搜索结果（${exerciseResults.length} 条）`
                     : `Garmin 动作（${exerciseResults.length} 条）`}
                 </p>
-                <p className="text-[11px] text-ink-400 dark:text-gray-500">
+                <p className="text-[11px] text-ink-600 dark:text-gray-500">
                   从下面点选即可，不需要手输英文名
                 </p>
               </div>
@@ -912,19 +912,19 @@ export default function ExerciseMappingsPage() {
                   const hasCJK = /[\u4e00-\u9fff]/.test(qTrim)
                   if (!hasCJK && !editForm.garmin_category) {
                     return (
-                      <li className="px-3 py-2 text-xs text-ink-400">
+                      <li className="px-3 py-2 text-xs text-ink-600">
                         请先选择 Garmin Category，下面会列出该分类下的全部动作
                       </li>
                     )
                   }
                   if (exerciseSearching && exerciseResults.length === 0) {
                     return (
-                      <li className="px-3 py-2 text-xs text-ink-400">加载中…</li>
+                      <li className="px-3 py-2 text-xs text-ink-600">加载中…</li>
                     )
                   }
                   if (exerciseResults.length === 0) {
                     return (
-                      <li className="px-3 py-2 text-xs text-ink-400">
+                      <li className="px-3 py-2 text-xs text-ink-600">
                         {hasCJK
                           ? '没有匹配到训记动作，换个关键词试试'
                           : '该分类下没有匹配的动作，试试更短的关键词或清空搜索'}
@@ -939,7 +939,7 @@ export default function ExerciseMappingsPage() {
                   return (
                     <>
                       {exerciseSearching && (
-                        <li className="px-3 py-2 text-xs text-ink-400">加载中…</li>
+                        <li className="px-3 py-2 text-xs text-ink-600">加载中…</li>
                       )}
                       {/* 中文搜索给的是**算法候选**，未必优于已确认的映射
                           （例：侧平举的算法候选是 LATERAL_RAISE medium，
@@ -952,7 +952,7 @@ export default function ExerciseMappingsPage() {
                               <span className="block font-medium text-ink-800 dark:text-gray-200">
                                 {editForm.garmin_display_name || editForm.garmin_exercise_name}
                               </span>
-                              <span className="block text-xs text-ink-400">
+                              <span className="block text-xs text-ink-600">
                                 当前映射
                                 {' → '}
                                 <span className="font-mono text-xs">{editForm.garmin_exercise_name}</span>
@@ -984,13 +984,13 @@ export default function ExerciseMappingsPage() {
                                   {row.name || row.exercise}
                                 </span>
                                 {showXunji ? (
-                                  <span className="block text-xs text-ink-400">
+                                  <span className="block text-xs text-ink-600">
                                     {row.xunji_name}
                                     {' → '}
                                     <span className="font-mono text-xs">{row.exercise}</span>
                                   </span>
                                 ) : (
-                                  <span className="block font-mono text-xs text-ink-400">
+                                  <span className="block font-mono text-xs text-ink-600">
                                     {row.exercise}
                                   </span>
                                 )}
@@ -1015,7 +1015,7 @@ export default function ExerciseMappingsPage() {
                         )
                       })}
                       {!hasCJK && exerciseResults.length >= 100 && (
-                        <li className="px-3 py-2 text-xs text-ink-400">
+                        <li className="px-3 py-2 text-xs text-ink-600">
                           已显示前 100 条，可用搜索缩小范围
                         </li>
                       )}
@@ -1050,7 +1050,7 @@ export default function ExerciseMappingsPage() {
               </select>
             </label>
             {editForm.weight_strategy === 'assisted' && (
-              <p className="mt-1 text-[11px] leading-4 text-ink-400 dark:text-gray-500">
+              <p className="mt-1 text-[11px] leading-4 text-ink-600 dark:text-gray-500">
                 辅助重量：本期不做换算，请按 Garmin 实际录入理解「辅助」语义。
               </p>
             )}

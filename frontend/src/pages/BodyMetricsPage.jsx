@@ -196,17 +196,17 @@ export default function BodyMetricsPage() {
               <p className="text-xs text-ink-500 dark:text-gray-300">当前体重</p>
               <IconChip icon="heart" variant="violet" />
             </div>
-            <p className="mt-2 text-3xl font-black text-ink-900 dark:text-white">{latestWeight.value}<span className="ml-1 text-sm font-medium text-ink-400">{latestWeight.unit}</span></p>
+            <p className="mt-2 text-3xl font-black text-ink-900 dark:text-white">{latestWeight.value}<span className="ml-1 text-sm font-medium text-ink-600">{latestWeight.unit}</span></p>
             <WeightTrend rows={grouped.weight} />
-            <p className="mt-1 text-xs text-ink-400">记录于 {latestWeight.date}</p>
+            <p className="mt-1 text-xs text-ink-600">记录于 {latestWeight.date}</p>
           </Card>}
           {latestBodyfat && <Card className="bg-white text-gray-950 dark:bg-gray-900 dark:text-white">
             <div className="flex items-start justify-between">
               <p className="text-xs text-ink-500 dark:text-gray-300">当前体脂</p>
               <IconChip icon="sparkle" variant="blue" />
             </div>
-            <p className="mt-2 text-3xl font-black text-ink-900 dark:text-white">{latestBodyfat.value}<span className="ml-1 text-sm font-medium text-ink-400">{latestBodyfat.unit}</span></p>
-            <p className="mt-1 text-xs text-ink-400">记录于 {latestBodyfat.date}</p>
+            <p className="mt-2 text-3xl font-black text-ink-900 dark:text-white">{latestBodyfat.value}<span className="ml-1 text-sm font-medium text-ink-600">{latestBodyfat.unit}</span></p>
+            <p className="mt-1 text-xs text-ink-600">记录于 {latestBodyfat.date}</p>
           </Card>}
         </div>
       )}
@@ -279,7 +279,7 @@ export default function BodyMetricsPage() {
             data-testid="metric-type"
             value={formType}
             onChange={(e) => setFormType(e.target.value)}
-            className="rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+            className="rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
           >
             {FORM_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
@@ -292,7 +292,7 @@ export default function BodyMetricsPage() {
             data-testid="metric-date"
             value={formDate}
             onChange={(e) => setFormDate(e.target.value)}
-            className="rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+            className="rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
           />
           {formType === 'blood_pressure' ? (
             <div className="flex items-center overflow-hidden rounded-lg border border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900">
@@ -327,7 +327,7 @@ export default function BodyMetricsPage() {
               data-testid="metric-value"
               value={formValue}
               onChange={(e) => setFormValue(e.target.value)}
-              className="w-28 rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+              className="w-28 rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
             />
           )}
           <input
@@ -336,7 +336,7 @@ export default function BodyMetricsPage() {
             data-testid="metric-note"
             value={formNote}
             onChange={(e) => setFormNote(e.target.value)}
-            className="w-36 rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+            className="w-36 rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
           />
           <Button
             type="submit"
@@ -373,7 +373,7 @@ export default function BodyMetricsPage() {
               data-testid="trend-type-select"
               value={activeTrend}
               onChange={(e) => setTrendType(e.target.value)}
-              className="rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+              className="rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
             >
               {METRIC_GROUPS.map((g) => {
                 const types = g.types.filter((t) => grouped[t]?.length)
@@ -478,7 +478,7 @@ export default function BodyMetricsPage() {
                 data-testid="sync-confirm"
                 onClick={handleSyncConfirm}
                 disabled={syncing}
-                className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {syncing ? '同步中…' : '确认同步'}
               </button>

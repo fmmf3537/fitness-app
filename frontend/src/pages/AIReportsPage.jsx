@@ -222,7 +222,7 @@ export default function AIReportsPage() {
 
   return (
     <div className="space-y-4" {...pullBind}>
-      {pulling && <p role="status" className="text-center text-xs text-indigo-600">正在刷新报告…</p>}
+      {pulling && <p role="status" className="text-center text-xs text-brand-600">正在刷新报告…</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">AI 训练点评</h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +245,7 @@ export default function AIReportsPage() {
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+              className="rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
               data-testid="date-input"
             />
           )}
@@ -278,7 +278,7 @@ export default function AIReportsPage() {
               data-testid={`report-card-${r.id}`}
               className={`w-full rounded-lg border p-4 text-left shadow-sm transition ${
                 selected?.id === r.id
-                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50'
+                  ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50'
                   : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800'
               }`}
             >

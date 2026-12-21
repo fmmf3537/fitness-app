@@ -3,12 +3,12 @@
  *
  * 数据来自后端 GET /api/posters/data 一次装配（report + workout 摘要 + PR 明细 + 本周计数）。
  *
- * 布局（现代简约风：白底 / 圆角卡片 / 主色 indigo-600，系统默认字体栈）：
+ * 布局（现代简约风：白底 / 圆角卡片 / 主色 brand-600，系统默认字体栈）：
  * - 顶部品牌条（健身看板 + 日期）
  * - 有评分：评分环 + 标题同行（环左标题右，含"本周第 N 次训练"），其下三子分横向条形
  * - 指标行按 workout_kind 适配：strength=容量/时长/热量；cardio=距离/时长/热量（+平均心率）；
  *   mixed 两行排列；任何形态禁止 "-" 占位（缺失字段整格跳过）
- * - PR 明细行（🏆 动作名 重量×次数，多条取第一）
+ * - PR 明细行（PR 动作名 重量×次数，多条取第一）
  * - 动作亮点区 top2-3（无评分版扩到 top4；纯有氧无亮点则隐藏）
  * - one_liner 点评卡（自动换行，≤2 行截断）
  * - 无评分：隐藏评分环与子分条，标题上移、指标放大，不留大片空白
@@ -19,13 +19,13 @@ import { formatDuration } from './status'
 export const POSTER_WIDTH = 1080
 export const POSTER_HEIGHT = 1440
 
-const COLOR_INDIGO = '#4f46e5' // indigo-600 主色
+const COLOR_INDIGO = '#7c3aed' // brand-600 主色
 const COLOR_BG = '#ffffff'
 const COLOR_TEXT = '#111827' // gray-900
 const COLOR_SUB = '#6b7280' // gray-500
 const COLOR_WATERMARK = '#9ca3af' // gray-400
 const COLOR_RING_BG = '#e5e7eb' // gray-200
-const COLOR_CARD = '#eef2ff' // indigo-50
+const COLOR_CARD = '#f5f3ff' // brand-50
 const COLOR_PR = '#d97706' // amber-600
 
 const FONT_STACK =
@@ -34,11 +34,11 @@ const FONT_STACK =
 const MAX_ONE_LINER = 40
 const ONE_LINER_LINE = 20
 
-/** V3-4 分档配色：≥90 绿 / 75-89 indigo / 60-74 黄 / <60 红；无评分用主色 */
+/** V3-4 分档配色：≥90 绿 / 75-89 brand / 60-74 黄 / <60 红；无评分用主色 */
 export function scoreTierColor(score) {
   if (score == null) return COLOR_INDIGO
   if (score >= 90) return '#16a34a'
-  if (score >= 75) return '#4f46e5'
+  if (score >= 75) return '#7c3aed'
   if (score >= 60) return '#ca8a04'
   return '#dc2626'
 }
@@ -131,7 +131,7 @@ function drawPeriodPoster(ctx, data) {
   const isMonthly = period.type === 'monthly'
   ctx.fillStyle = '#111827'
   ctx.fillRect(0, 0, POSTER_WIDTH, POSTER_HEIGHT)
-  ctx.fillStyle = '#818cf8'
+  ctx.fillStyle = '#a78bfa'
   ctx.fillRect(64, 72, 120, 10)
   ctx.fillStyle = '#ffffff'
   ctx.textAlign = 'left'
@@ -182,7 +182,7 @@ function drawPeriodPoster(ctx, data) {
   let y = 900
   if (period.volume_change_pct != null) {
     const sign = period.volume_change_pct >= 0 ? '+' : ''
-    ctx.fillStyle = '#818cf8'
+    ctx.fillStyle = '#a78bfa'
     ctx.font = `bold 36px ${FONT_STACK}`
     ctx.fillText(`相比上一周期，训练容量 ${sign}${period.volume_change_pct}%`, 64, y)
     y += 70
@@ -197,10 +197,10 @@ function drawPeriodPoster(ctx, data) {
     const pr = period.prs[0]
     ctx.fillStyle = '#fbbf24'
     ctx.font = `bold 38px ${FONT_STACK}`
-    ctx.fillText(`🏆 ${pr.movement} ${fmtNum(pr.weight)}${pr.unit || 'kg'} 新纪录`, 64, y)
+    ctx.fillText(`PR ${pr.movement} ${fmtNum(pr.weight)}${pr.unit || 'kg'} 新纪录`, 64, y)
   }
 
-  ctx.fillStyle = '#818cf8'
+  ctx.fillStyle = '#a78bfa'
   ctx.fillRect(64, POSTER_HEIGHT - 150, POSTER_WIDTH - 128, 2)
   ctx.fillStyle = '#9ca3af'
   ctx.font = `26px ${FONT_STACK}`
@@ -365,7 +365,7 @@ function drawMetricRows(ctx, rows, y, { large = false } = {}) {
   return y + valid.length * pitch + 10
 }
 
-/** PR 明细行：🏆 动作名 重量×次数，返回下一 y */
+/** PR 明细行：PR 动作名 重量×次数，返回下一 y */
 function drawPrLine(ctx, pr, y) {
   const unit = pr.unit || 'kg'
   const reps = pr.reps ? `×${pr.reps}` : ''
@@ -373,7 +373,7 @@ function drawPrLine(ctx, pr, y) {
   ctx.font = `bold 36px ${FONT_STACK}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(`🏆 ${pr.movement} ${fmtNum(pr.weight)}${unit}${reps}`, POSTER_WIDTH / 2, y)
+  ctx.fillText(`PR ${pr.movement} ${fmtNum(pr.weight)}${unit}${reps}`, POSTER_WIDTH / 2, y)
   return y + 60
 }
 

@@ -9,7 +9,7 @@ export default function ScoreBadge({ score, testId, verdict = false }) {
     score >= 90
       ? 'bg-green-100 text-green-700'
       : score >= 75
-        ? 'bg-indigo-100 text-indigo-700'
+        ? 'bg-brand-100 text-brand-700'
         : score >= 60
           ? 'bg-yellow-100 text-yellow-700'
           : 'bg-red-100 text-red-700'

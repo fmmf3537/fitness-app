@@ -12,6 +12,7 @@ import { useCandidateQueue } from './useCandidateQueue'
 import Onboarding from './Onboarding'
 import PageErrorBoundary from './PageErrorBoundary'
 import NetworkStatus from './NetworkStatus'
+import Icon from './ui/Icon'
 
 // UIX-06：桌面导航 13→8；导入/身体数据/教练须知撤入「我的」或汉堡
 const NAV_LINKS = [
@@ -56,8 +57,8 @@ function LayoutContent() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   // UIX-11：已迁移 PageHeader 渐变页头的路由，移动端隐藏全局白色页头，避免双层页头
-  const HEADERLESS_MOBILE = new Set(['/', '/trends', '/body-metrics', '/reviews', '/plans', '/coach', '/settings', '/workouts'])
-  const hasPageHeader = HEADERLESS_MOBILE.has(location.pathname)
+  const HEADERLESS_MOBILE = new Set(['/', '/trends', '/body-metrics', '/reviews', '/plans', '/coach', '/coach-preferences', '/settings', '/workouts'])
+  const hasPageHeader = HEADERLESS_MOBILE.has(location.pathname) || /^\/workouts\/\d+$/.test(location.pathname)
 
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   useAndroidBackButton({ isOverlayOpen: menuOpen, closeOverlay: closeMenu })
@@ -70,7 +71,7 @@ function LayoutContent() {
 
   const linkClass = ({ isActive }) =>
     `px-3 py-2 rounded-md text-sm font-medium ${
-      isActive ? 'bg-indigo-600 text-white' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+      isActive ? 'bg-brand-600 text-white' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
     }`
 
   const mobileLinkClass = ({ isActive }) => `block ${linkClass({ isActive })}`
@@ -87,7 +88,7 @@ function LayoutContent() {
 
   return (
     <div className="min-h-screen bg-[#f5f7fb] dark:bg-gray-950 md:bg-gradient-to-b md:from-gray-50 md:to-gray-100/60 md:dark:from-gray-950 md:dark:to-black">
-      <a href="#main-content" className="sr-only z-50 rounded-md bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#main-content" className="sr-only z-50 rounded-md bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         跳到主要内容
       </a>
       <header className={`sticky top-0 z-40 border-b border-white/70 bg-white/90 shadow-sm backdrop-blur-xl dark:border-gray-800 dark:bg-gray-900/90 pt-[env(safe-area-inset-top)] ${hasPageHeader ? 'max-md:hidden' : ''}`}>
@@ -119,9 +120,9 @@ function LayoutContent() {
                 aria-label="菜单"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((open) => !open)}
-                className="rounded-md px-3 py-2 text-lg leading-none text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
               >
-                ☰
+                <Icon name="menu" size={20} />
               </button>
             )}
           </div>

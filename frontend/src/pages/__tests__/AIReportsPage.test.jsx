@@ -203,7 +203,7 @@ describe('AIReportsPage', () => {
     render(<AIReportsPage />)
     expect(await screen.findByTestId('score-badge-11')).toHaveClass('bg-green-100', 'text-green-700')
     expect(screen.getByTestId('score-badge-11')).toHaveTextContent('92')
-    expect(screen.getByTestId('score-badge-12')).toHaveClass('bg-indigo-100', 'text-indigo-700')
+    expect(screen.getByTestId('score-badge-12')).toHaveClass('bg-brand-100', 'text-brand-700')
     expect(screen.getByTestId('score-badge-13')).toHaveClass('bg-yellow-100', 'text-yellow-700')
     expect(screen.getByTestId('score-badge-14')).toHaveClass('bg-red-100', 'text-red-700')
     // 列表卡已去掉 model · tokens 行

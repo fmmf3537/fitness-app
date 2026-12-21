@@ -286,6 +286,7 @@ describe('CoachPreferencesPage', () => {
     mockLoad({ preferences: [], drafts: [] })
     renderPage()
     expect(await screen.findByRole('heading', { name: '教练须知' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '返回' })).toBeInTheDocument()
     expect(screen.getByTestId('create-preference-btn')).toBeInTheDocument()
   })
 

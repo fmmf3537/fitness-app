@@ -18,6 +18,7 @@ const FitImportPage = lazy(() => import('./pages/FitImportPage'))
 const PlansPage = lazy(() => import('./pages/PlansPage'))
 const ExerciseMappingsPage = lazy(() => import('./pages/ExerciseMappingsPage'))
 const CoachHubPage = lazy(() => import('./pages/CoachHubPage'))
+const CoachPreferencesPage = lazy(() => import('./pages/CoachPreferencesPage'))
 const ImportHubPage = lazy(() => import('./pages/ImportHubPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const GoalsPage = lazy(() => import('./pages/GoalsPage'))
@@ -25,7 +26,7 @@ const GoalsPage = lazy(() => import('./pages/GoalsPage'))
 function PageLoading() {
   return (
     <div role="status" className="flex min-h-48 items-center justify-center text-sm text-gray-500 dark:text-gray-400">
-      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" aria-hidden="true" />
+      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" aria-hidden="true" />
       正在加载页面…
     </div>
   )
@@ -53,10 +54,7 @@ export default function App() {
               <Route path="/plans" element={<PlansPage />} />
               <Route path="/exercise-mappings" element={<ExerciseMappingsPage />} />
               <Route path="/coach" element={<CoachHubPage />} />
-              <Route
-                path="/coach-preferences"
-                element={<Navigate to="/coach?tab=prefs" replace />}
-              />
+              <Route path="/coach-preferences" element={<CoachPreferencesPage />} />
               <Route path="/import" element={<ImportHubPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/goals" element={<GoalsPage />} />

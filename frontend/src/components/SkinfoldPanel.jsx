@@ -231,7 +231,7 @@ export default function SkinfoldPanel({ onSaved }) {
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 disabled={profileMissing || submitting}
-                className="ml-2 rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+                className="ml-2 rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
               />
             </label>
           </div>
@@ -258,7 +258,7 @@ export default function SkinfoldPanel({ onSaved }) {
                   value={sites[s.key] ?? ''}
                   onChange={(e) => handleSiteChange(s.key, e.target.value)}
                   disabled={profileMissing || submitting}
-                  className="mt-1 w-full rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+                  className="mt-1 w-full rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
                 />
                 {siteErrors[s.key] && (
                   <span
@@ -281,7 +281,7 @@ export default function SkinfoldPanel({ onSaved }) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               disabled={profileMissing || submitting}
-              className="mt-1 w-full rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+              className="mt-1 w-full rounded-md border border-gray-300 dark:border-gray-600 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
             />
           </label>
 
@@ -321,14 +321,14 @@ function MethodCard({ method, selected, onSelect, disabled, recommended = false 
       disabled={disabled}
       className={`min-h-[44px] rounded-md border p-3 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-50 ${
         selected
-          ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50'
-          : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-indigo-300'
+          ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50'
+          : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-brand-300'
       }`}
     >
       <div className="flex items-center justify-between">
         <span className="font-medium text-gray-900 dark:text-gray-100">{method.name_zh}</span>
         {recommended && (
-          <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs text-indigo-700">
+          <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700">
             推荐
           </span>
         )}

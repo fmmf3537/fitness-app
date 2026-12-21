@@ -20,6 +20,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   --color-brand-700: #6d28d9;
   --color-brand-800: #5b21b6;
   --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
   /* 墨色层级（正文/辅助/弱提示） */
   --color-ink-900: #1e2235;
   --color-ink-600: #5b6079;
@@ -58,7 +59,7 @@ main > * { animation: page-enter .18s ease-out; }
 @media (prefers-reduced-motion: reduce) { main > *, .thinking-dot { animation: none; } }
 
 /* ===== 语义色约定（UIX-01 设计地基）=====
- * 主操作色：indigo-600（唯一主按钮色；green/emerald/amber 不再作按钮底色）
+ * 主操作色：brand-600（唯一主按钮色；green/emerald/amber 不再作按钮底色）
  * 危险操作：red-600（默认描边按钮 Button variant="danger"，实心仅 ConfirmDialog 确认键）
  * 成功反馈：green-600/700 仅文字与 Badge，不作按钮底色
  * 警告提示：amber 仅提示条与 Badge

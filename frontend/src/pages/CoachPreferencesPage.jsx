@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api/client'
+import PageHeader from '../components/PageHeader'
 import Badge from '../components/ui/Badge'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
@@ -167,8 +168,10 @@ export default function CoachPreferencesPage({ embedded = false }) {
 
   return (
     <div className="space-y-4" data-testid="coach-preferences-page">
-      <div className={`flex items-center ${embedded ? 'justify-end' : 'justify-between'}`}>
-        {!embedded && <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">教练须知</h1>}
+      {!embedded && (
+        <PageHeader title="教练须知" subtitle="训练偏好与长期要求" back />
+      )}
+      <div className="flex items-center justify-end">
         <Button
           variant="primary"
           testId="create-preference-btn"
@@ -337,7 +340,7 @@ export default function CoachPreferencesPage({ embedded = false }) {
               rows={4}
               value={editingPref.content}
               onChange={(e) => setEditingPref({ ...editingPref, content: e.target.value })}
-              className="mb-3 w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+              className="mb-3 w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
             />
             <label className="mb-1 block text-xs text-gray-600 dark:text-gray-400" htmlFor="pref-tags">
               标签（逗号分隔，可选）
@@ -348,7 +351,7 @@ export default function CoachPreferencesPage({ embedded = false }) {
               type="text"
               value={editingPref.tags}
               onChange={(e) => setEditingPref({ ...editingPref, tags: e.target.value })}
-              className="mb-4 w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"
+              className="mb-4 w-full rounded-md border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900"
               placeholder="伤病,忌讳,目标"
             />
             <div className="flex justify-end gap-2">

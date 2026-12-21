@@ -136,6 +136,24 @@ function renderPage(ui = <PlansPage />) {
   return render(<ToastProvider>{ui}</ToastProvider>)
 }
 
+const UPCOMING_WITH_LATER = {
+  ...UPCOMING,
+  to: '2026-08-14',
+  days: [
+    ...UPCOMING.days,
+    {
+      date: '2026-08-14',
+      is_rest: false,
+      plan_ref: 'universal:1',
+      plan_name: '三分化·健身房',
+      title: '腿·肩',
+      movements: [
+        { name: '杠铃深蹲', target_sets: [{ weight: 80, unit: 'kg', reps: 5 }] },
+      ],
+    },
+  ],
+}
+
 describe('PlansPage', () => {
   beforeEach(() => {
     localStorage.setItem('fh_token', 'test-token')
@@ -349,5 +367,39 @@ describe('PlansPage', () => {
     expect(previewCalls).toBe(2)
     const garminCalls = globalThis.fetch.mock.calls.filter(([url]) => url.includes('/garmin/'))
     expect(garminCalls.every(([, options]) => (options?.method || 'GET') === 'GET')).toBe(true)
+  })
+
+  it('今天和下一次训练默认展开，更后面的训练日收成一行', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    globalThis.fetch = routeFetch([
+      ['/api/plans/upcoming', UPCOMING_WITH_LATER],
+      ['/api/plans/review/', mockResponse({}, 404)],
+    ])
+    renderPage(<PlansPage today="2026-08-11" />)
+
+    expect(await screen.findByTestId('plan-day-2026-08-11')).toHaveTextContent('今天')
+    expect(screen.getByTestId('plan-day-2026-08-12')).toHaveTextContent('下一次训练')
+    expect(screen.getByText('杠铃划船')).toBeInTheDocument()
+    expect(screen.getByText('杠铃卧推')).toBeInTheDocument()
+    expect(screen.getByTestId('plan-collapsed-2026-08-14')).toHaveTextContent('腿·肩')
+    expect(screen.queryByText('杠铃深蹲')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('garmin-preview-button-2026-08-14')).not.toBeInTheDocument()
+
+    await user.click(screen.getByTestId('plan-collapsed-2026-08-14'))
+    expect(screen.getByTestId('plan-day-2026-08-14')).toHaveTextContent('杠铃深蹲')
+    expect(screen.getByTestId('garmin-preview-button-2026-08-14')).toBeInTheDocument()
+  })
+
+  it('今天休息时高亮休息日，并展开下一次训练', async () => {
+    globalThis.fetch = routeFetch([
+      ['/api/plans/upcoming', UPCOMING_WITH_LATER],
+      ['/api/plans/review/', mockResponse({}, 404)],
+    ])
+    renderPage(<PlansPage today="2026-08-13" />)
+
+    expect(await screen.findByTestId('rest-day-2026-08-13')).toHaveTextContent('今天休息')
+    expect(screen.getByTestId('plan-day-2026-08-14')).toHaveTextContent('下一次训练')
+    expect(screen.getByText('杠铃深蹲')).toBeInTheDocument()
+    expect(screen.getByTestId('plan-collapsed-2026-08-11')).toHaveTextContent('背·二头')
   })
 })
